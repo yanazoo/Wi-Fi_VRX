@@ -224,9 +224,12 @@ open class MainActivity : Activity() {
     }
 
     // ---------------------------------------------------------------------------------------- USB
-    private fun ours(d: UsbDevice) = // T4U v3, T3U, T3U Plus; Realtek's own 8812BU id
-        (d.vendorId == 0x2357 && d.productId in setOf(0x0115, 0x012d, 0x0138)) ||
+    private fun ours(d: UsbDevice) = // T4U v3, T3U, T3U Plus, T3U Nano; Realtek's own 8812BU id
+        (d.vendorId == 0x2357 && d.productId in setOf(0x0115, 0x012d, 0x0138, 0x012e)) ||
             (d.vendorId == 0x0bda && d.productId == 0xb812)
+
+    // the T3U Nano: the same 8812BU behind a USB 2.0 plug, so no cable or port brings it up at USB 3
+    private fun usb2Plug(d: UsbDevice?) = d != null && d.vendorId == 0x2357 && d.productId == 0x012e
 
     internal fun connect() {
         if (state == AppState.OPENING || state == AppState.RUNNING) return
@@ -489,7 +492,10 @@ open class MainActivity : Activity() {
                 "The adapter disconnects and reconnects once. Leave it plugged in.", null, emptyList()))
             AppState.OPENING -> showCard(CardSpec(R.drawable.ic_pulse, Tone.ACCENT, true, "Starting the radio…",
                 "Setting the adapter up as a 5.8 GHz video receiver.", null, emptyList()))
-            AppState.USB2 -> showCard(CardSpec(R.drawable.ic_warning, Tone.CAUTION, false, "The adapter is running at USB 2",
+            AppState.USB2 -> if (usb2Plug(device)) showCard(CardSpec(R.drawable.ic_warning, Tone.CAUTION, false, "This adapter is USB 2 only",
+                "The Archer T3U Nano has a USB 2.0 plug, and video needs USB 3: it can't show video here. Use an Archer T4U v3, T3U or T3U Plus.",
+                null, listOf(again)))
+            else showCard(CardSpec(R.drawable.ic_warning, Tone.CAUTION, false, "The adapter is running at USB 2",
                 "Video needs USB 3. Plug it into a USB-C port that supports USB 3, with a USB 3 OTG cable (look for the SS mark). Most charging cables and hubs are USB 2 only.",
                 null, listOf(again, { c: Context -> secondaryButton(c, "How to check your cable") { showCableHelp(c) } })))
             AppState.ERROR -> showCard(CardSpec(R.drawable.ic_warning, Tone.CRITICAL, false, errorTitle, errorBody, errorDetail,

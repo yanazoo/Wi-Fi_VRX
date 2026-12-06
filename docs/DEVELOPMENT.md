@@ -57,7 +57,7 @@ adb: `scripts/phone.sh scan analog|hdz|both`, `scripts/phone.sh tune 5769 hdz`.
 Everything comes from `shell.nix`:
 
 ```sh
-git clone https://github.com/gilankpam/kepyur && cd kepyur
+git clone https://github.com/yanazoo/Wi-Fi_VRX && cd Wi-Fi_VRX
 git submodule update --init third_party/libusb third_party/wifi-sdr
 git -C third_party/wifi-sdr submodule update --init external/devourer
 nix-shell
@@ -66,6 +66,12 @@ scripts/build-android.sh      # android/app/build/outputs/apk/phone/debug/app-ph
 scripts/build-android.sh quest  # the Quest build: .../apk/quest/debug/app-quest-debug.apk
 scripts/build-web.sh          # build/web/site; serve it with: node web/serve.mjs (http://localhost:8080)
 ```
+
+CMake applies `patches/wifi-sdr/*.patch` to the wifi-sdr checkout before building it
+(`native/cmake/wifi_sdr_patches.cmake`; a patch already in place is skipped). They hold changes kepyur needs ahead
+of the submodule's branch: for now the Archer T3U Nano's USB id (`2357:012e`) in wifi-sdr's alias table. The
+checkout then shows as modified in `git status`: don't commit the submodule from that state. Once the change is in
+the submodule's branch, bump it and delete the patch.
 
 ## On the phone
 

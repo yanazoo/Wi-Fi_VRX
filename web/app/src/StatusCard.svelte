@@ -33,7 +33,9 @@
         body: 'The adapter disconnects and reconnects once. Leave it plugged in.', buttons: [] };
       case AppState.OPENING: return { icon: 'pulse', tone: Tone.ACCENT, ring: true, title: 'Starting the radio…',
         body: 'Setting the adapter up as a 5.8 GHz video receiver.', buttons: [] };
-      case AppState.USB2: return { icon: 'warning', tone: Tone.CAUTION, title: 'The adapter is running at USB 2',
+      case AppState.USB2: return app.usb2Plug ? { icon: 'warning', tone: Tone.CAUTION, title: 'This adapter is USB 2 only',
+        body: 'The Archer T3U Nano has a USB 2.0 plug, and video needs USB 3: it can\'t show video here. Use an Archer T4U v3, T3U or T3U Plus.',
+        buttons: [tryAgain] } : { icon: 'warning', tone: Tone.CAUTION, title: 'The adapter is running at USB 2',
         body: 'Video needs USB 3. Plug the adapter into a USB 3 port (usually blue), not a hub or a USB 2 port, and replug it.',
         buttons: [tryAgain] };
       case AppState.ERROR: return { icon: 'warning', tone: Tone.CRITICAL, title: app.errorTitle, body: app.errorBody, detail: app.errorDetail,

@@ -1,7 +1,7 @@
 // The radio client (createRadio) and the app's connect flow (createApp), against fakeworker.js.
 import { test, expect, vi, afterEach } from 'vitest';
 import { createRadio } from './radio.js';
-import { createApp } from './app.svelte.js';
+import { createApp, ours } from './app.svelte.js';
 import { fakeWorker, fakeUsb } from './fakeworker.js';
 import { makePrefs } from './prefs.js';
 import { AppState } from './signal.js';
@@ -10,10 +10,10 @@ afterEach(() => vi.useRealTimers());
 
 const memory = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; };
 
-function setup({ replies = {}, silent = [], devices = 1, timeoutMs = 15000 } = {}) {
+function setup({ replies = {}, silent = [], devices = 1, adapter, timeoutMs = 15000 } = {}) {
   const worker = fakeWorker({ replies, silent });
   const radio = createRadio(worker, { timeoutMs });
-  const usb = fakeUsb(devices);
+  const usb = fakeUsb(devices, adapter);
   const prefs = makePrefs(memory());
   const app = createApp({ radio, usb, prefs, now: () => 0 });
   return { worker, radio, usb, prefs, app };
@@ -50,7 +50,20 @@ test('connect_usb2', async () => {
   const s = setup({ replies: { open: 'USB 2' } });
   await s.app.connect(false);
   expect(s.app.state).toBe(AppState.USB2);
+  expect(s.app.usb2Plug).toBe(false); // a T4U v3: a USB 3 port or cable fixes it
   expect(s.worker.sent).toContain('close');
+});
+
+test('connect_usb2_t3u_nano', async () => {
+  const s = setup({ replies: { open: 'USB 2' }, adapter: { vendorId: 0x2357, productId: 0x012e } });
+  await s.app.connect(false);
+  expect(s.app.state).toBe(AppState.USB2);
+  expect(s.app.usb2Plug).toBe(true); // its plug is USB 2.0: no port or cable fixes it
+});
+
+test('t3u_nano_is_ours', () => {
+  expect(ours({ vendorId: 0x2357, productId: 0x012e })).toBe(true);
+  expect(ours({ vendorId: 0x2357, productId: 0x0120 })).toBe(false);
 });
 
 test('connect_open_access_error', async () => {

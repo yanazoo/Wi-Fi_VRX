@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **This fork's README is in Japanese** ([README.md](README.md); English: [README.en.md](README.en.md)), says
+  it is a fork of [gilankpam/kepyur](https://github.com/gilankpam/kepyur), and links to this repository's
+  releases, issues and web version.
+- **TP-Link Archer T3U Nano (`2357:012e`) is recognised** on Android, the Quest and the web version. It is the
+  same RTL8812BU as the T3U, but TP-Link gives its plug as USB 2.0, and video needs USB 3 (the chip streams
+  2.5–5 MS/s on USB 2; analog is watched at 20 MS/s, HDZero at 40). So it most likely shows no video: the app
+  then says the adapter is USB 2 only, instead of asking for a USB 3 cable. Untested; reports welcome.
+
 ## v0.0.2 — 2026-12-05
 
 - **Analog keeps its picture on a weak signal.** Where the picture used to tear, drop fields and go to
