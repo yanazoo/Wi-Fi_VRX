@@ -1,104 +1,112 @@
-# Kepyur
+# Kepyur（Wi-Fi_VRX フォーク）
 
-**Watch FPV video on your phone or Meta Quest, analog and HDZero, with a USB Wi-Fi adapter.**
+日本語 | [English](README.en.md)
 
-![Scanning: live HDZero video on the left, the channels found so far on the right](docs/scanning.jpg)
+> **このリポジトリは gilankpam 氏の [Kepyur](https://github.com/gilankpam/kepyur)（GPL-2.0）のフォークです。**
+> 本家ではありません。このフォークでの主な変更点:
+>
+> - **TP-Link Archer T3U Nano**（`2357:012e`）を認識するようにしました（未検証。インターフェースが USB 2.0 のため、
+>   おそらく映像は出ません。下の対応アダプタ表を参照）。
+>
+> 変更の一覧は [CHANGELOG](CHANGELOG.md) にあります。以下の Releases・Web 版・Issues はこのフォークのものです。
+> 本家については [gilankpam/kepyur](https://github.com/gilankpam/kepyur) を参照してください。
 
-<img src="docs/manual-tune.jpg" width="49%" alt="Tune manually: the channel grid, with recent channels on the left"> <img src="docs/settings.jpg" width="49%" alt="Settings: video options, each marked if it costs more CPU">
+**USB Wi-Fi アダプタ 1 本で、FPV 映像（アナログと HDZero）をスマホや Meta Quest で見られます。**
 
-Plug a TP-Link Archer T4U v3 into your phone or headset, hit Scan, and Kepyur finds every analog and HDZero
-video signal in the air and shows you the one you pick. Spectate a race, follow a friend's flight, or keep an
-eye on your own quad, with no goggles and no receiver module.
+![スキャン中: 左に HDZero のライブ映像、右にここまでに見つかったチャンネル](docs/scanning.jpg)
 
-## What it does
+<img src="docs/manual-tune.jpg" width="49%" alt="手動チューニング: チャンネル一覧と、左に最近使ったチャンネル"> <img src="docs/settings.jpg" width="49%" alt="設定: 映像の各オプション。CPU 負荷が増えるものには印付き">
 
-- **Analog and HDZero in one app.** One scan finds both: analog across the 5.8 GHz bands (NTSC and PAL, in
-  colour) and HDZero on R1–R8 (960 × 720, with the pilot's OSD drawn over the picture).
-- **Meta Quest 3 / 3S.** An immersive mode with the picture fixed in front of you like goggles, over black or
-  your room (passthrough). Adjust the picture size and distance to taste.
-- **Two antennas.** The adapter's two antennas are combined for a cleaner picture that holds through fades
-  (Settings → Video → Diversity → Combine). Best is there if you want less CPU: it receives on the better
-  antenna alone. For now the change from one antenna to the other is a bit rough on HDZero: the picture can
-  glitch briefly when it switches.
-- **Built for spectating.** Your last-used channels on the start screen, a manual tune grid, signal and
-  latency at a glance, warning stripes at the screen's edges when the signal fades, and the last frame kept on screen after a
-  signal loss, so you can see where the drone went down.
-- **Low latency.** Measured and shown on screen: about 13 ms on a Quest 3S with HDZero.
-- **In the browser too.** The [web version](https://gilankpam.github.io/kepyur/) runs the same receiver in
-  Chrome or Edge on a computer, analog and HDZero, with the phone app's screens: a laptop ground station
-  with nothing to install. It also works offline and can be installed as an app.
+TP-Link Archer T4U v3 をスマホやヘッドセットに挿して Scan を押すと、Kepyur は周囲のアナログと HDZero の映像信号を
+すべて見つけ、選んだものを表示します。レースの観戦、友だちのフライトの追跡、自分の機体の確認に。ゴーグルも受信
+モジュールも要りません。
 
-## What you need
+## できること
 
-- A supported **USB Wi-Fi adapter** (see below).
-- An **Android phone** (Android 10 or newer, 64-bit) with a USB-C OTG adapter, or a **Meta Quest 3 / 3S**.
+- **アナログと HDZero を 1 つのアプリで。** 1 回のスキャンで両方が見つかります。アナログは 5.8 GHz の各バンド
+  （NTSC と PAL、カラー）、HDZero は R1〜R8（960 × 720、パイロットの OSD を映像に重ねて表示）。
+- **Meta Quest 3 / 3S。** ゴーグルのように映像を目の前に固定する没入モード。背景は黒か、自分の部屋
+  （パススルー）。映像のサイズと距離は好みで調整できます。
+- **2 本のアンテナ。** アダプタの 2 本のアンテナを合成し、フェードに強いきれいな映像にします
+  （Settings → Video → Diversity → Combine）。CPU 負荷を抑えたいなら Best もあります（良い方のアンテナだけで受信）。
+  今のところ HDZero ではアンテナの切り替わりがやや荒く、切り替え時に映像が一瞬乱れることがあります。
+- **観戦向けの作り。** 開始画面に最近使ったチャンネル、手動チューニングの一覧、信号強度と遅延をひと目で確認、
+  信号が弱まると画面の端に警告のストライプ、信号断のあとも最後のフレームを表示したまま（機体がどこで落ちたか
+  分かります）。
+- **低遅延。** 測定値を画面に表示します。Quest 3S で HDZero のとき約 13 ms。
+- **ブラウザでも。** [Web 版](https://yanazoo.github.io/Wi-Fi_VRX/) は同じ受信機をパソコンの Chrome や Edge で
+  動かします。アナログも HDZero も、スマホアプリと同じ画面で使えます。インストール不要のノート PC 地上局として。
+  オフラインでも動き、アプリとしてインストールもできます。
 
-## Supported Wi-Fi adapters
+## 必要なもの
 
-| Adapter | USB ID | Status |
+- 対応する **USB Wi-Fi アダプタ**（下記）。
+- **Android スマホ**（Android 10 以降、64 ビット）と USB-C の OTG アダプタ、または **Meta Quest 3 / 3S**。
+
+## 対応する Wi-Fi アダプタ
+
+| アダプタ | USB ID | 状況 |
 |---|---|---|
-| TP-Link Archer T4U v3 | `2357:0115` | Tested |
-| TP-Link Archer T3U | `2357:012d` | Tested |
-| TP-Link Archer T3U Plus | `2357:0138` | Tested |
-| TP-Link Archer T3U Nano | `2357:012e` | Recognised, untested: same chip, but its plug is USB 2.0, so it most likely can't show video (the app says so) |
-| Other RTL8812BU adapters with Realtek's own ID | `0bda:b812` | Should work, untested |
+| TP-Link Archer T4U v3 | `2357:0115` | 動作確認済み |
+| TP-Link Archer T3U | `2357:012d` | 動作確認済み |
+| TP-Link Archer T3U Plus | `2357:0138` | 動作確認済み |
+| TP-Link Archer T3U Nano | `2357:012e` | 認識のみ・未検証。チップは同じですがインターフェースが USB 2.0 のため、おそらく映像は出ません（その場合アプリが表示します） |
+| Realtek 本来の ID を持つその他の RTL8812BU アダプタ | `0bda:b812` | 動くはず・未検証 |
 
-Have another USB 3 adapter that [devourer](https://github.com/OpenIPC/devourer) supports? It can be supported
-too: [open an issue](https://github.com/gilankpam/kepyur/issues) with the adapter's name and USB ID.
+[devourer](https://github.com/OpenIPC/devourer) が対応している別の USB 3 アダプタをお持ちですか？ 対応できる可能性が
+あります。アダプタ名と USB ID を添えて [Issue を立ててください](https://github.com/yanazoo/Wi-Fi_VRX/issues)。
 
-## Get it
+## 入手方法
 
-Download the latest APK from the [Releases page](https://github.com/gilankpam/kepyur/releases):
+最新の APK は [Releases ページ](https://github.com/yanazoo/Wi-Fi_VRX/releases) からダウンロードできます:
 
-- `kepyur-vX.Y.Z-android.apk` for Android phones
-- `kepyur-vX.Y.Z-quest.apk` for the Meta Quest 3 / 3S (sideload it with developer mode on)
+- `kepyur-vX.Y.Z-android.apk`: Android スマホ用
+- `kepyur-vX.Y.Z-quest.apk`: Meta Quest 3 / 3S 用（開発者モードを有効にしてサイドロード）
 
-Newer releases install over older ones. See what changed in the [changelog](CHANGELOG.md).
+新しいリリースは古いものの上にそのままインストールできます。変更点は [CHANGELOG](CHANGELOG.md) を参照してください。
 
-On the Quest, open the channel list and settings by pinching with your left hand, palm toward you, or by
-pressing the left controller's ≡ button.
+Quest では、左手の手のひらを自分に向けてピンチするか、左コントローラーの ≡ ボタンで、チャンネル一覧と設定を開けます。
 
-## Web version
+## Web 版
 
-**https://gilankpam.github.io/kepyur/**: plug the adapter into your computer, click Connect, and use your
-monitor as the video receiver. Works in Chrome and Edge (Firefox and Safari have no WebUSB). It is the phone
-app in a browser window: analog and HDZero (with its OSD), both antennas, the channel panel, manual tune,
-Settings and the readout.
+**https://yanazoo.github.io/Wi-Fi_VRX/**: アダプタをパソコンに挿して Connect をクリックすれば、モニターが映像受信機に
+なります。Chrome と Edge で動作します（Firefox と Safari には WebUSB がありません）。中身はブラウザで動くスマホアプリで、
+アナログと HDZero（OSD 付き）、2 本のアンテナ、チャンネルパネル、手動チューニング、設定、測定値表示が使えます。
 
-- **At the field without internet:** open the page once at home. After that it loads offline, and Chrome or
-  Edge can install it as an app (the install icon in the address bar).
-- **Keys:** `C` the channel list, `S` stats, `F` full screen, `Esc` closes. Move the mouse over the picture for
-  Tune, Stats and Settings.
-- **HDZero needs a fast enough computer** and a steady USB 3 link at 40 MS/s. If yours can't keep up, the
-  picture stutters and the readout and edges say so (dropped frames, "USB link unstable"). Analog is watched at
-  20 MS/s, which leaves the link twice the time.
+- **ネットのない飛行場で使うには:** 自宅で一度ページを開いておきます。以後はオフラインで読み込め、Chrome や Edge
+  でアプリとしてインストールもできます（アドレスバーのインストールアイコン）。
+- **キー操作:** `C` チャンネル一覧、`S` 統計、`F` 全画面、`Esc` 閉じる。映像の上にマウスを乗せると Tune、Stats、
+  Settings が出ます。
+- **HDZero には十分速いパソコン**と、40 MS/s で安定した USB 3 接続が必要です。追いつかない場合は映像がカクつき、
+  測定値表示と画面の端にそう表示されます（フレーム落ち、"USB link unstable"）。アナログは 20 MS/s で受信するので、
+  USB 接続の余裕は 2 倍あります。
 
-- **Windows:** swap the adapter's driver for WinUSB once with [Zadig](https://zadig.akeo.ie/) (Options → List All
-  Devices → the adapter, e.g. "802.11ac NIC" with USB ID 2357 0115 → WinUSB → Replace Driver). The page walks
-  you through it under "First time on Windows?". Untested so far: reports welcome (open the page with `?debug`
-  and use Copy report).
-- **Linux:** keep the `rtw88_8822bu` driver off the adapter and give your user access to it (a udev rule).
-- **macOS:** nothing to set up.
+- **Windows:** 最初に一度だけ、[Zadig](https://zadig.akeo.ie/) でアダプタのドライバを WinUSB に置き換えます
+  （Options → List All Devices → アダプタ（例: USB ID が 2357 0115 の "802.11ac NIC"）→ WinUSB → Replace Driver）。
+  ページの "First time on Windows?" で手順を案内します。まだ未検証なので、報告を歓迎します（`?debug` を付けてページを
+  開き、Copy report を使ってください）。
+- **Linux:** `rtw88_8822bu` ドライバがアダプタを掴まないようにし、自分のユーザーにアクセス権を与えます（udev ルール）。
+- **macOS:** 設定は不要です。
 
-## Known issues
+## 既知の問題
 
-- **Quest:** the picture freezes for about 2.5 s once every one to four minutes while the app restarts the
-  adapter. How often depends on the USB-C adapter between the headset and the Wi-Fi adapter, so try another
-  one or a shorter path.
+- **Quest:** 1〜4 分に 1 回ほど、アプリがアダプタを再起動する間、映像が約 2.5 秒止まります。頻度はヘッドセットと
+  Wi-Fi アダプタの間の USB-C アダプタによって変わるので、別のものや、より短い経路を試してください。
 
-## Building and technical notes
+## ビルドと技術的な説明
 
-How it works, how to build it, and the measurements behind it are in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+仕組み、ビルド方法、その裏付けとなる測定は [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)（英語）にあります。
 
-The analog decoder's weak-signal work and comb filter are [fpvDROID](https://github.com/Auburn/fpvDROID)'s, a fork of
-kepyur; its picture processing came from [Play RX](https://github.com/scerstt/PlayRX).
+アナログデコーダの弱電界対策とコムフィルタは、kepyur のフォークである [fpvDROID](https://github.com/Auburn/fpvDROID)
+によるものです。その画像処理は [Play RX](https://github.com/scerstt/PlayRX) から来ています。
 
-Kepyur stands on [wifi-sdr](https://github.com/snokvist/wifi-sdr) and [devourer](https://github.com/OpenIPC/devourer),
-which turn the adapter's Wi-Fi chip into a software-defined radio.
+Kepyur は、アダプタの Wi-Fi チップをソフトウェア無線（SDR）に変える [wifi-sdr](https://github.com/snokvist/wifi-sdr)
+と [devourer](https://github.com/OpenIPC/devourer) の上に成り立っています。
 
-## License
+## ライセンス
 
-GPL-2.0 (wifi-sdr is GPL-2.0-only): see [LICENSE](LICENSE). The fonts included from other projects are listed
-with their licenses in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+GPL-2.0（wifi-sdr が GPL-2.0-only のため）: [LICENSE](LICENSE) を参照してください。他のプロジェクトから取り込んだ
+フォントは、そのライセンスとともに [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) に記載しています。
 
-Kepyur is an independent project, not affiliated with or endorsed by HDZero, Divimath, TP-Link or Meta.
+Kepyur は独立したプロジェクトであり、HDZero、Divimath、TP-Link、Meta とは提携しておらず、これらの承認を受けたもの
+でもありません。

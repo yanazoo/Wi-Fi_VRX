@@ -57,7 +57,7 @@ adb: `scripts/phone.sh scan analog|hdz|both`, `scripts/phone.sh tune 5769 hdz`.
 Everything comes from `shell.nix`:
 
 ```sh
-git clone https://github.com/gilankpam/kepyur && cd kepyur
+git clone https://github.com/yanazoo/Wi-Fi_VRX && cd Wi-Fi_VRX
 git submodule update --init third_party/libusb third_party/wifi-sdr
 git -C third_party/wifi-sdr submodule update --init external/devourer
 nix-shell
