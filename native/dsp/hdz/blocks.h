@@ -32,4 +32,9 @@ struct PictureLayout {
 };
 extern const PictureLayout NANO_720P60, NANO_540P90, NANO_540P60;
 
+// decode_rows for a video mode's picture (mode.h): rows of 8 lines of mode.width x mode.height x 4 bytes, from the
+// front end's cells of that mode (n_cells, at most mode.stream).
+struct Mode;
+void decode_rows(const Mode &mode, const uint8_t *cells, size_t n_cells, uint8_t *rgbx, int row0, int row1);
+
 }  // namespace hdz

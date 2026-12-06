@@ -24,7 +24,8 @@ eye on your own quad, with no goggles and no receiver module.
 ## What it does
 
 - **Analog and HDZero in one app.** One scan finds both: analog across the 5.8 GHz bands (NTSC and PAL, in
-  colour) and HDZero on R1–R8 (960 × 720, with the pilot's OSD drawn over the picture).
+  colour) and HDZero on R1–R8 (960 × 720, with the pilot's OSD drawn over the picture). The Nano 90's 540p90 and 540p60
+  (720 × 536) are supported experimentally (Settings → Video → HDZero mode; Auto, the default, follows the VTX).
 - **Meta Quest 3 / 3S.** An immersive mode with the picture fixed in front of you like goggles, over black or
   your room (passthrough). Adjust the picture size and distance to taste.
 - **Two antennas.** The adapter's two antennas are combined for a cleaner picture that holds through fades

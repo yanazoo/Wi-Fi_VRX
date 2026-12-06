@@ -6,6 +6,7 @@
   import Button from './widgets/Button.svelte';
   import Icon from './widgets/Icon.svelte';
   import { AppState } from './lib/signal.js';
+  import { HDZ_MODES, HDZERO } from './lib/kinds.js';
   let { app, debug = false, onback } = $props();
 
   let page = $state(0);
@@ -36,6 +37,13 @@
           <p>Combine adds both antennas (A and B) together: the steadiest picture through fades, more CPU. Best receives on the better one alone: less CPU.</p></div>
         <div class="w200"><Segmented options={['Combine', 'Best']} selected={Math.max(modes.indexOf(app.settings.diversity), 0)} label="Diversity"
           onselect={(i) => app.setPref('diversity', modes[i])} /></div>
+      </div>
+      <div class="row">
+        <div class="col"><div class="head"><b>HDZero mode</b></div>
+          <p>Auto follows the VTX (720p60, or a Nano 90's 720p / 540p90 / 540p60). Pick one if Auto does not lock.
+            {#if app.status?.hdzMode && app.status?.watch?.kind === HDZERO}<br /><span class="mono2">Decoding {app.status.hdzMode}{app.status.hdzAuto ? ' (auto)' : ''}</span>{/if}</p></div>
+        <div class="w400"><Segmented options={['Auto', '720p', '720p N90', '540p90', '540p60']} selected={Math.max(HDZ_MODES.indexOf(app.settings.hdzMode), 0)}
+          label="HDZero mode" onselect={(i) => app.setPref('hdzMode', HDZ_MODES[i])} /></div>
       </div>
       <p class="sub foot">If the readout shows dropped frames, turn these off first.</p>
     {:else if page === 1}
@@ -102,6 +110,7 @@
     color: var(--caution); font: 600 11px var(--mono); }
   .w200 { width: 200px; flex: none; }
   .w300 { width: 300px; flex: none; }
+  .w400 { width: 400px; flex: none; }
   .mono { font: 600 15px var(--mono); color: var(--text2); }
   .mono2 { font: 400 12px var(--mono) !important; color: var(--text2); }
   .ready { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font: 600 14px var(--sans); }

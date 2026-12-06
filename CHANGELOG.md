@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **HDZero Nano 90 modes, live (not yet tested on air).** 540p90, 540p60 and the Nano 90's own 720p60
+  layout are now decoded live, not only replayed one picture at a time: the radio follows the mode the VTX
+  reports (Settings → Video → HDZero mode: Auto, or a fixed mode if Auto does not lock). 540p60 is the
+  narrow (17 MS/s) band; the resampler now outputs either rate. The 540p picture is 720 × 536. Checked
+  only on a synthetic signal in each mode (`kp_hdz_modes_test`); the layouts, rates and frame lengths come
+  from gilankpam/kepyur#9 and #10 (fumimatsu, fehimtahiri) and the hdzero-vtx firmware.
 - **This fork's README is in Japanese** ([README.md](README.md); English: [README.en.md](README.en.md)), says
   it is a fork of [gilankpam/kepyur](https://github.com/gilankpam/kepyur), and links to this repository's
   releases, issues and web version.

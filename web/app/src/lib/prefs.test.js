@@ -63,3 +63,11 @@ test('blocked_storage_property_is_no_storage', async () => {
   const ls = { getItem: () => null };
   expect(browserStorage({ localStorage: ls })).toBe(ls);
 });
+
+test('hdz_mode', () => {
+  const s = memory();
+  expect(makePrefs(s).hdzMode).toBe('auto');
+  makePrefs(s).hdzMode = '540p90';
+  expect(makePrefs(s).hdzMode).toBe('540p90');
+  expect(makePrefs(memory({ 'kepyur.hdz_mode': '"1080p"' })).hdzMode).toBe('auto');
+});

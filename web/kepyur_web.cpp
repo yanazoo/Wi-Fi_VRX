@@ -15,6 +15,7 @@
 //   channels                   text = the standard channels, [{"name":"R1","mhz":5658}, ...]
 //   diversity 0|1|2            one / combine / best, from the next watch
 //   comb 0|1                   NTSC chroma comb, from the next watch
+//   hdzmode -1|0|1|2|3         HDZero video mode: auto / 720p60 / 720p60 Nano 90 / 540p90 / 540p60 (hdz::ModeId), at once
 //   watchrate 1|2              analog watch at 40 / 20 MS/s (?debug)
 //   test RATE_SEL SECS         stream test (?debug)
 // Events: "status" every 250 ms; "osd" (HDZero, cols, rows, cells) whenever the watched VTX's screen changes.
@@ -178,6 +179,11 @@ void run(const std::string &line) {
       if (!args(on)) return;
       g_radio->set_comb(on != 0);
       reply(op, true, on ? "on" : "off");
+    } else if (op == "hdzmode") {
+      int m = kp::Radio::kHdzAuto;
+      if (!args(m)) return;
+      g_radio->set_hdz_mode(m);
+      reply(op, true, std::to_string(m));
     } else if (op == "watchrate") {
       int r = 1;
       if (!args(r)) return;

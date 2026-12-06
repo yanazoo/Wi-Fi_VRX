@@ -24,6 +24,8 @@ export function parseStatus(json) {
     dspLoad: num(o.dsp_load), dropped: num(o.dropped), decodeDropped: num(o.decode_dropped), gainDb: num(o.gain_db),
     latency: o.latency ?? {}, chip: o.chip ?? '', usb3: o.usb3 === true,
     vtxTemp: t & 0x80 ? Math.min(t & 0xf, 8) : null, vtxHot: (t & 0xc0) === 0xc0,
+    hdzMode: typeof o.hdz_mode === 'string' ? o.hdz_mode : null, // the HDZero mode decoded now (hdz::Mode name)
+    hdzAuto: o.hdz_auto === true, // ... picked by the radio
     antActive: typeof o.ant_active === 'number' ? o.ant_active : null, // Diversity "Best": the antenna receiving now (0 = A)
   };
 }

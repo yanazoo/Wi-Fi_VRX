@@ -3,7 +3,7 @@ import { parseStatus } from './status.js';
 import { parseChannels } from './channels.js';
 import { scanSystems } from './panel.js';
 import { SignalTracker, AppState, Sheet, sheetFor } from './signal.js';
-import { HDZERO, ANALOG, DIV_BEST, DIV_COMBINE } from './kinds.js';
+import { HDZERO, ANALOG, DIV_BEST, DIV_COMBINE, hdzModeArg } from './kinds.js';
 
 // T4U v3, T3U, T3U Plus, T3U Nano; Realtek's own 8812BU id
 export const ADAPTERS = [0x0115, 0x012d, 0x0138, 0x012e].map((productId) => ({ vendorId: 0x2357, productId }))
@@ -39,7 +39,7 @@ export function createApp({ radio, usb, prefs, now = () => performance.now() }) 
     channels: [],
     testLine: null, statsOn: false, logTick: 0,
     needsPick: false, // replugged, but the browser no longer lists it: Connect (a click) picks it again
-    settings: { comb: prefs.comb, diversity: prefs.diversity, readout: prefs.readout, readoutPos: prefs.readoutPos },
+    settings: { comb: prefs.comb, diversity: prefs.diversity, hdzMode: prefs.hdzMode, readout: prefs.readout, readoutPos: prefs.readoutPos },
     recent: prefs.recent, last: prefs.last,
     letterbox: 0, placement: null, // set by the video stage
     painted: null, // {n, ms}: frames the worker drew in the last second, and their mean age when drawn (?debug)
@@ -150,6 +150,7 @@ export function createApp({ radio, usb, prefs, now = () => performance.now() }) 
       }
       await cmd(`diversity ${prefs.diversity === 'best' ? DIV_BEST : DIV_COMBINE}`);
       await cmd(`comb ${prefs.comb ? 1 : 0}`);
+      await cmd(`hdzmode ${hdzModeArg(prefs.hdzMode)}`);
       if (stale()) return;
       const ch = await cmd('channels');
       if (stale()) return;
@@ -263,6 +264,7 @@ export function createApp({ radio, usb, prefs, now = () => performance.now() }) 
   async function setPref(key, v) {
     prefs[key] = v;
     app.settings[key] = prefs[key];
+    if (key === 'hdzMode') return void (await cmd(`hdzmode ${hdzModeArg(v)}`)); // the radio switches at once
     if (key === 'comb') await cmd(`comb ${v ? 1 : 0}`);
     else if (key === 'diversity') await cmd(`diversity ${v === 'best' ? DIV_BEST : DIV_COMBINE}`);
     else return;

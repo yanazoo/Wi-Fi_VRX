@@ -1,6 +1,7 @@
 // Prefs.kt over the browser's storage: kepyur.<key> = JSON. Best effort: a private window or blocked storage
 // throws, and anything unreadable is the default.
 import { pushRecent, encodeRecent, decodeRecent } from './channels.js';
+import { HDZ_MODES } from './kinds.js';
 
 /** Diversity as stored (anything unknown: combine); antennas2 is v0.0.1's Android switch (on = combine, off = best). */
 export const diversityFrom = (stored, antennas2) => (stored === 'best' || (stored == null && antennas2 === false) ? 'best' : 'combine');
@@ -44,6 +45,9 @@ export function makePrefs(storage) {
     /** "combine" | "best" */
     get diversity() { return diversityFrom(read('diversity') ?? null, null); },
     set diversity(v) { write('diversity', v); },
+    /** HDZero video mode: one of kinds.HDZ_MODES ("auto" unless set) */
+    get hdzMode() { const v = read('hdz_mode'); return HDZ_MODES.includes(v) ? v : 'auto'; },
+    set hdzMode(v) { write('hdz_mode', v); },
     get readout() { return bool('readout', true); },
     set readout(v) { write('readout', !!v); },
     /** "left" | "right" | "top" | "bottom" */

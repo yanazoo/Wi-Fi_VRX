@@ -274,4 +274,14 @@ void decode_rows(const uint8_t *cells, size_t n_cells, uint8_t *rgbx, int row0, 
   decode_grid<W, H, 22, 9>(cells, std::min(n_cells, STREAM), rgbx, row0, row1, prof);
 }
 
+void decode_rows(const Mode &m, const uint8_t *cells, size_t n_cells, uint8_t *rgbx, int row0, int row1) {
+  n_cells = std::min(n_cells, m.stream);
+  switch (m.id) {
+    case ModeId::P720_60: return decode_rows(cells, n_cells, rgbx, row0, row1);
+    case ModeId::P720_60_N90: return decode_grid<960, 720, 20, 8>(cells, n_cells, rgbx, row0, row1, nullptr);
+    case ModeId::P540_90: return decode_grid<720, 536, 23, 10>(cells, n_cells, rgbx, row0, row1, nullptr);
+    case ModeId::P540_60: return decode_grid<720, 536, 22, 9>(cells, n_cells, rgbx, row0, row1, nullptr);
+  }
+}
+
 }  // namespace hdz
