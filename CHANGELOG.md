@@ -7,8 +7,9 @@
   releases, issues and web version.
 - **TP-Link Archer T3U Nano (`2357:012e`) is recognised** on Android, the Quest and the web version. It is the
   same RTL8812BU as the T3U, but TP-Link gives its plug as USB 2.0, and video needs USB 3 (the chip streams
-  2.5–5 MS/s on USB 2; analog is watched at 20 MS/s, HDZero at 40). So it most likely shows no video: the app
-  then says the adapter is USB 2 only, instead of asking for a USB 3 cable. Untested; reports welcome.
+  2.5–5 MS/s on USB 2; analog is watched at 20 MS/s, HDZero at 40). So it shows no video: the app says the
+  adapter is USB 2 only, instead of asking for a USB 3 cable (checked with the web version on Windows: it is
+  found, opens, and stays at USB 2).
 
 ## v0.0.2 — 2026-12-05
 

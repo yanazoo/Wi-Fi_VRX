@@ -5,8 +5,8 @@
 > **This repository is a fork of [Kepyur](https://github.com/gilankpam/kepyur) by gilankpam** (GPL-2.0), not the
 > original project. What this fork changes:
 >
-> - The **TP-Link Archer T3U Nano** (`2357:012e`) is recognised (untested; its plug is USB 2.0, so it most likely
->   can't show video: see the adapter table below).
+> - The **TP-Link Archer T3U Nano** (`2357:012e`) is recognised, but its plug is USB 2.0, so it can't show
+>   video (checked with the web version on Windows; see the adapter table below).
 >
 > The full list is in the [changelog](CHANGELOG.md). Releases, the web version and issues below are this fork's; for
 > the original project see [gilankpam/kepyur](https://github.com/gilankpam/kepyur).
@@ -51,7 +51,7 @@ eye on your own quad, with no goggles and no receiver module.
 | TP-Link Archer T4U v3 | `2357:0115` | Tested |
 | TP-Link Archer T3U | `2357:012d` | Tested |
 | TP-Link Archer T3U Plus | `2357:0138` | Tested |
-| TP-Link Archer T3U Nano | `2357:012e` | Recognised, untested: same chip, but its plug is USB 2.0, so it most likely can't show video (the app says so) |
+| TP-Link Archer T3U Nano | `2357:012e` | Recognised, no video: same chip, but its plug is USB 2.0, so the app says "This adapter is USB 2 only" (checked with the web version on Windows) |
 | Other RTL8812BU adapters with Realtek's own ID | `0bda:b812` | Should work, untested |
 
 Have another USB 3 adapter that [devourer](https://github.com/OpenIPC/devourer) supports? It can be supported

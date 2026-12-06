@@ -5,8 +5,8 @@
 > **このリポジトリは gilankpam 氏の [Kepyur](https://github.com/gilankpam/kepyur)（GPL-2.0）のフォークです。**
 > 本家ではありません。このフォークでの主な変更点:
 >
-> - **TP-Link Archer T3U Nano**（`2357:012e`）を認識するようにしました（未検証。インターフェースが USB 2.0 のため、
->   おそらく映像は出ません。下の対応アダプタ表を参照）。
+> - **TP-Link Archer T3U Nano**（`2357:012e`）を認識するようにしました。ただしインターフェースが USB 2.0 のため
+>   映像は出せません（Web 版・Windows で確認済み。下の対応アダプタ表を参照）。
 >
 > 変更の一覧は [CHANGELOG](CHANGELOG.md) にあります。以下の Releases・Web 版・Issues はこのフォークのものです。
 > 本家については [gilankpam/kepyur](https://github.com/gilankpam/kepyur) を参照してください。
@@ -50,7 +50,7 @@ TP-Link Archer T4U v3 をスマホやヘッドセットに挿して Scan を押�
 | TP-Link Archer T4U v3 | `2357:0115` | 動作確認済み |
 | TP-Link Archer T3U | `2357:012d` | 動作確認済み |
 | TP-Link Archer T3U Plus | `2357:0138` | 動作確認済み |
-| TP-Link Archer T3U Nano | `2357:012e` | 認識のみ・未検証。チップは同じですがインターフェースが USB 2.0 のため、おそらく映像は出ません（その場合アプリが表示します） |
+| TP-Link Archer T3U Nano | `2357:012e` | 認識のみ・映像は不可。チップは同じですがインターフェースが USB 2.0 のため、アプリは「This adapter is USB 2 only」と表示します（Web 版・Windows で確認） |
 | Realtek 本来の ID を持つその他の RTL8812BU アダプタ | `0bda:b812` | 動くはず・未検証 |
 
 [devourer](https://github.com/OpenIPC/devourer) が対応している別の USB 3 アダプタをお持ちですか？ 対応できる可能性が
