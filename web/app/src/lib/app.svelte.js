@@ -5,10 +5,12 @@ import { scanSystems } from './panel.js';
 import { SignalTracker, AppState, Sheet, sheetFor } from './signal.js';
 import { HDZERO, ANALOG, DIV_BEST, DIV_COMBINE } from './kinds.js';
 
-// T4U v3, T3U, T3U Plus; Realtek's own 8812BU id
-export const ADAPTERS = [0x0115, 0x012d, 0x0138].map((productId) => ({ vendorId: 0x2357, productId }))
+// T4U v3, T3U, T3U Plus, T3U Nano; Realtek's own 8812BU id
+export const ADAPTERS = [0x0115, 0x012d, 0x0138, 0x012e].map((productId) => ({ vendorId: 0x2357, productId }))
   .concat({ vendorId: 0x0bda, productId: 0xb812 });
 export const ours = (d) => ADAPTERS.some((a) => a.vendorId === d.vendorId && a.productId === d.productId);
+// the T3U Nano: the same 8812BU behind a USB 2.0 plug, so no cable or port brings it up at USB 3
+export const usb2Plug = (d) => d.vendorId === 0x2357 && d.productId === 0x012e;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const LOG_LINES = 300;
 
@@ -26,6 +28,7 @@ export function createApp({ radio, usb, prefs, now = () => performance.now() }) 
   const app = $state({
     state: AppState.NO_ADAPTER,
     errorTitle: '', errorBody: '', errorDetail: '', driverHint: false,
+    usb2Plug: false, // the adapter at USB 2 is one that never runs at USB 3 (the T3U Nano)
     status: null, // parsed (status.js), the last one
     raw: null, // the last status as the radio sent it (?debug)
     video: null, // SignalTracker's VideoState
@@ -141,6 +144,7 @@ export function createApp({ radio, usb, prefs, now = () => performance.now() }) 
           : fail('The radio did not start', 'Unplug the adapter, plug it back in and try again.', op.text);
       }
       if (op.text === 'USB 2') {
+        app.usb2Plug = (await paired()).some(usb2Plug);
         await cmd('close');
         return setState(AppState.USB2);
       }

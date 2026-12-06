@@ -35,10 +35,10 @@ export function fakeWorker({ replies = {}, silent = [] } = {}) {
 
 const T4U = { vendorId: 0x2357, productId: 0x0115 };
 
-/** navigator.usb with `n` paired adapters; replug() / unplug() fire its events. */
-export function fakeUsb(n = 1) {
+/** navigator.usb with `n` paired adapters (T4U v3s, or `kind`); replug() / unplug() fire its events. */
+export function fakeUsb(n = 1, kind = T4U) {
   const listeners = { connect: [], disconnect: [] };
-  let devices = Array.from({ length: n }, () => ({ ...T4U }));
+  let devices = Array.from({ length: n }, () => ({ ...kind }));
   return {
     async getDevices() { return devices; },
     async requestDevice() { if (!devices.length) throw Object.assign(new Error('none'), { name: 'NotFoundError' }); return devices[0]; },

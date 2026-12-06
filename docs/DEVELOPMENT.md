@@ -67,6 +67,12 @@ scripts/build-android.sh quest  # the Quest build: .../apk/quest/debug/app-quest
 scripts/build-web.sh          # build/web/site; serve it with: node web/serve.mjs (http://localhost:8080)
 ```
 
+CMake applies `patches/wifi-sdr/*.patch` to the wifi-sdr checkout before building it
+(`native/cmake/wifi_sdr_patches.cmake`; a patch already in place is skipped). They hold changes kepyur needs ahead
+of the submodule's branch: for now the Archer T3U Nano's USB id (`2357:012e`) in wifi-sdr's alias table. The
+checkout then shows as modified in `git status`: don't commit the submodule from that state. Once the change is in
+the submodule's branch, bump it and delete the patch.
+
 ## On the phone
 
 The adapter takes the USB-C port, so adb runs over Wi-Fi (Developer options → Wireless debugging):
