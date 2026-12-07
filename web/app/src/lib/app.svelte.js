@@ -5,9 +5,9 @@ import { scanSystems } from './panel.js';
 import { SignalTracker, AppState, Sheet, sheetFor } from './signal.js';
 import { HDZERO, ANALOG, DIV_BEST, DIV_COMBINE, hdzModeArg } from './kinds.js';
 
-// T4U v3, T3U, T3U Plus, T3U Nano; Realtek's own 8812BU id
+// T4U v3, T3U, T3U Plus, T3U Nano; Buffalo WI-U3-866DHP; Realtek's own 8812BU id
 export const ADAPTERS = [0x0115, 0x012d, 0x0138, 0x012e].map((productId) => ({ vendorId: 0x2357, productId }))
-  .concat({ vendorId: 0x0bda, productId: 0xb812 });
+  .concat({ vendorId: 0x0411, productId: 0x03d0 }, { vendorId: 0x0bda, productId: 0xb812 });
 export const ours = (d) => ADAPTERS.some((a) => a.vendorId === d.vendorId && a.productId === d.productId);
 // the T3U Nano: the same 8812BU behind a USB 2.0 plug, so no cable or port brings it up at USB 3
 export const usb2Plug = (d) => d.vendorId === 0x2357 && d.productId === 0x012e;

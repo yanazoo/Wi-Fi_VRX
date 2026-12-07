@@ -21,7 +21,7 @@ find_bu() {
   for d in /sys/bus/usb/devices/*; do
     [ -f "$d/idVendor" ] || continue
     VID=$(cat "$d/idVendor"); PID=$(cat "$d/idProduct")
-    if { [ "$VID" = 0bda ] && [ "$PID" = b812 ]; } || { [ "$VID" = 2357 ] && case "$PID" in 0115|012d|0138|012e) true;; *) false;; esac; }; then
+    if { [ "$VID" = 0bda ] && [ "$PID" = b812 ]; } || { [ "$VID" = 2357 ] && case "$PID" in 0115|012d|0138|012e) true;; *) false;; esac; } || { [ "$VID" = 0411 ] && [ "$PID" = 03d0 ]; }; then
       BUS=$(cat "$d/busnum"); PORT=$(basename "$d" | cut -d- -f2-); SPEED=$(cat "$d/speed")
       return 0
     fi
@@ -29,7 +29,7 @@ find_bu() {
   return 1
 }
 
-find_bu || { echo "no RTL8812BU (0bda:b812 / 2357:0115 T4U, 012d T3U, 0138 T3U Plus, 012e T3U Nano) plugged in" >&2; exit 1; }
+find_bu || { echo "no RTL8812BU (0bda:b812 / 2357:0115 T4U, 012d T3U, 0138 T3U Plus, 012e T3U Nano, 0411:03d0 Buffalo WI-U3-866DHP) plugged in" >&2; exit 1; }
 if [ "$SPEED" != 5000 ]; then
   echo "adapter at ${SPEED} Mbps, switching to USB 3 ..."
   "$WSDR/wsdr_usbmode" --bus "$BUS" --port "$PORT" --to 3 || true

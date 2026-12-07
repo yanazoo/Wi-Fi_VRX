@@ -1,7 +1,7 @@
 // The radio client (createRadio) and the app's connect flow (createApp), against fakeworker.js.
 import { test, expect, vi, afterEach } from 'vitest';
 import { createRadio } from './radio.js';
-import { createApp, ours } from './app.svelte.js';
+import { createApp, ours, usb2Plug } from './app.svelte.js';
 import { fakeWorker, fakeUsb } from './fakeworker.js';
 import { makePrefs } from './prefs.js';
 import { AppState } from './signal.js';
@@ -63,6 +63,8 @@ test('connect_usb2_t3u_nano', async () => {
 
 test('t3u_nano_is_ours', () => {
   expect(ours({ vendorId: 0x2357, productId: 0x012e })).toBe(true);
+  expect(ours({ vendorId: 0x0411, productId: 0x03d0 })).toBe(true); // Buffalo WI-U3-866DHP
+  expect(usb2Plug({ vendorId: 0x0411, productId: 0x03d0 })).toBe(false); // a USB 3 plug
   expect(ours({ vendorId: 0x2357, productId: 0x0120 })).toBe(false);
 });
 

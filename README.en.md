@@ -7,6 +7,8 @@
 >
 > - The **TP-Link Archer T3U Nano** (`2357:012e`) is recognised, but its plug is USB 2.0, so it can't show
 >   video (checked with the web version on Windows; see the adapter table below).
+> - The **Buffalo WI-U3-866DHP** (`0411:03d0`) is added experimentally: the T4U v3's RTL8812BU on USB 3.0 (untested).
+> - **HDZero Nano 90 540p90 / 540p60** are decoded live (not yet tested on air).
 >
 > The full list is in the [changelog](CHANGELOG.md). Releases, the web version and issues below are this fork's; for
 > the original project see [gilankpam/kepyur](https://github.com/gilankpam/kepyur).
@@ -53,6 +55,7 @@ eye on your own quad, with no goggles and no receiver module.
 | TP-Link Archer T3U | `2357:012d` | Tested |
 | TP-Link Archer T3U Plus | `2357:0138` | Tested |
 | TP-Link Archer T3U Nano | `2357:012e` | Recognised, no video: same chip, but its plug is USB 2.0, so the app says "This adapter is USB 2 only" (checked with the web version on Windows) |
+| Buffalo WI-U3-866DHP | `0411:03d0` | Experimental, untested: the T4U v3's RTL8812BU (per Linux rtw88's id list) on USB 3.0, so video should work. On Windows switch it to WinUSB with Zadig |
 | Other RTL8812BU adapters with Realtek's own ID | `0bda:b812` | Should work, untested |
 
 Have another USB 3 adapter that [devourer](https://github.com/OpenIPC/devourer) supports? It can be supported

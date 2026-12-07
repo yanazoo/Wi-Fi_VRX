@@ -69,7 +69,8 @@ scripts/build-web.sh          # build/web/site; serve it with: node web/serve.mj
 
 CMake applies `patches/wifi-sdr/*.patch` to the wifi-sdr checkout before building it
 (`native/cmake/wifi_sdr_patches.cmake`; a patch already in place is skipped). They hold changes kepyur needs ahead
-of the submodule's branch: for now the Archer T3U Nano's USB id (`2357:012e`) in wifi-sdr's alias table. The
+of the submodule's branch: for now the USB ids of the Archer T3U Nano (`2357:012e`) and the Buffalo WI-U3-866DHP (`0411:03d0`) in wifi-sdr's
+alias table. The
 checkout then shows as modified in `git status`: don't commit the submodule from that state. Once the change is in
 the submodule's branch, bump it and delete the patch.
 

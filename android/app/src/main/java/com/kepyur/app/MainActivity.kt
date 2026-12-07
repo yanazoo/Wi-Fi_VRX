@@ -224,8 +224,9 @@ open class MainActivity : Activity() {
     }
 
     // ---------------------------------------------------------------------------------------- USB
-    private fun ours(d: UsbDevice) = // T4U v3, T3U, T3U Plus, T3U Nano; Realtek's own 8812BU id
+    private fun ours(d: UsbDevice) = // T4U v3, T3U, T3U Plus, T3U Nano; Buffalo WI-U3-866DHP; Realtek's own 8812BU id
         (d.vendorId == 0x2357 && d.productId in setOf(0x0115, 0x012d, 0x0138, 0x012e)) ||
+            (d.vendorId == 0x0411 && d.productId == 0x03d0) ||
             (d.vendorId == 0x0bda && d.productId == 0xb812)
 
     // the T3U Nano: the same 8812BU behind a USB 2.0 plug, so no cable or port brings it up at USB 3

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Buffalo WI-U3-866DHP (`0411:03d0`) is recognised** on Android, the Quest and the web version
+  (experimental, untested). Linux's rtw88 driver lists it as an RTL8812BU, the T4U v3's chip, and its plug is
+  USB 3.0, so it should show video like the T4U v3. Its id is added to wifi-sdr's alias table by
+  `patches/wifi-sdr/0002-buffalo-wi-u3-866dhp-alias.patch`.
 - **HDZero Nano 90 modes, live (not yet tested on air).** 540p90, 540p60 and the Nano 90's own 720p60
   layout are now decoded live, not only replayed one picture at a time: the radio follows the mode the VTX
   reports (Settings → Video → HDZero mode: Auto, or a fixed mode if Auto does not lock). 540p60 is the

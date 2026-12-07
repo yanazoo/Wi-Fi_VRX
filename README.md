@@ -7,6 +7,8 @@
 >
 > - **TP-Link Archer T3U Nano**（`2357:012e`）を認識するようにしました。ただしインターフェースが USB 2.0 のため
 >   映像は出せません（Web 版・Windows で確認済み。下の対応アダプタ表を参照）。
+> - **Buffalo WI-U3-866DHP**（`0411:03d0`）を試験的に追加しました。T4U v3 と同じ RTL8812BU で USB 3.0 です（未検証）。
+> - **HDZero Nano 90 の 540p90 / 540p60** をライブで復号できるようにしました（実機では未検証）。
 >
 > 変更の一覧は [CHANGELOG](CHANGELOG.md) にあります。以下の Releases・Web 版・Issues はこのフォークのものです。
 > 本家については [gilankpam/kepyur](https://github.com/gilankpam/kepyur) を参照してください。
@@ -52,6 +54,7 @@ TP-Link Archer T4U v3 をスマホやヘッドセットに挿して Scan を押�
 | TP-Link Archer T3U | `2357:012d` | 動作確認済み |
 | TP-Link Archer T3U Plus | `2357:0138` | 動作確認済み |
 | TP-Link Archer T3U Nano | `2357:012e` | 認識のみ・映像は不可。チップは同じですがインターフェースが USB 2.0 のため、アプリは「This adapter is USB 2 only」と表示します（Web 版・Windows で確認） |
+| Buffalo WI-U3-866DHP | `0411:03d0` | 試験対応・未検証。T4U v3 と同じ RTL8812BU（Linux の rtw88 ドライバの ID 一覧より）で、USB 3.0 なので映像も出るはず。Windows では Zadig で WinUSB に切り替えてください |
 | Realtek 本来の ID を持つその他の RTL8812BU アダプタ | `0bda:b812` | 動くはず・未検証 |
 
 [devourer](https://github.com/OpenIPC/devourer) が対応している別の USB 3 アダプタをお持ちですか？ 対応できる可能性が
