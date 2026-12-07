@@ -72,6 +72,7 @@ scripts/build-desktop.sh      # build/desktop/kp_replay, hdz_replay, kp_live, kp
 scripts/build-android.sh      # android/app/build/outputs/apk/phone/debug/app-phone-debug.apk
 scripts/build-android.sh quest  # Quest 版: .../apk/quest/debug/app-quest-debug.apk
 scripts/build-web.sh          # build/web/site。配信: node web/serve.mjs (http://localhost:8080)
+scripts/build-portable.sh     # build/portable/kepyur-portable.exe ほか（build-web.sh の後。Go 1.22 以降が必要）
 ```
 
 CMake は、wifi-sdr をビルドする前に `patches/wifi-sdr/*.patch` をそのチェックアウトに当てます
@@ -80,6 +81,15 @@ kepyur が必要とする変更で、今は Archer T3U Nano（`2357:012e`）と 
 wifi-sdr の別名表に足すものです。そのため `git status` ではチェックアウトが変更ありと表示されますが、その状態で
 サブモジュールをコミットしないでください。変更がサブモジュールのブランチに入ったら、サブモジュールを更新して
 パッチを削除します。
+
+ポータブル版（`web/portable/main.go`）は Go の 1 ファイルで、`build/web/site` を `go:embed` で取り込み、
+`127.0.0.1:47851`（固定: WebUSB の許可と設定はオリジンごとなので）で COOP/COEP 付きで配信します。Pages のような
+service worker は使わず、`sw-register.js` は空で返し `sw.js` は 404 にします（キャッシュが exe の版より長生きしない
+ように）。Edge / Chrome を `--app` と exe の隣の `kepyur-data` プロファイルで起動し、そのブラウザが終わると終了。
+2 回目の起動はポートの `/__kepyur_portable` で 1 回目を見つけ、ウィンドウだけ開きます。`-no-browser` で配信だけ。
+CI では pages.yml の `portable` ジョブが、Pages 用にビルドしたサイトから作って `portable-latest` に置きます。
+nix 以外の環境で `build-web.sh` を動かすときは、libusb の pkg-config を見つけさせるために
+`PKG_CONFIG_PATH`・`PKG_CONFIG_LIBDIR` を `build/web/prefix/lib/pkgconfig` に向けてください。
 
 ## スマホで
 

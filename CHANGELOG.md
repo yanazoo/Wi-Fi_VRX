@@ -2,6 +2,11 @@
 
 ## 未リリース
 
+- **Web 版のポータブル版（インストール不要・オフライン）。** `kepyur-portable.exe` をダブルクリックするだけで、
+  ネット接続なしに Web 版が動きます。Web 版の一式を中に持ち、`127.0.0.1:47851` で WebAssembly のスレッドに必要な
+  ヘッダ（COOP/COEP）を付けて配信し、Edge か Chrome のアプリウィンドウで開きます（閉じると終了）。設定とアダプタの
+  許可は exe の隣の `kepyur-data` に保存。Windows（x64・ARM64）・Linux・macOS 用を、main への push ごとに GitHub
+  Actions が `portable-latest` プレリリースに置きます。ソースは `web/portable/`、ビルドは `scripts/build-portable.sh`。
 - **アプリの表示を日本語化。** 日本語の端末やブラウザでは、Web 版・Android・Quest の画面（スタート画面、
   チャンネル一覧、手動選局、設定、エラー表示、Windows のドライバ設定手順など）が日本語で表示されます。
   それ以外の言語では従来どおり英語です。Web 版は `?lang=ja` / `?lang=en` で切り替えて確認できます。訳語は

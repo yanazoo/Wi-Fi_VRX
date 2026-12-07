@@ -1,6 +1,7 @@
 # The web version (web/, scripts/build-web.sh) on GitHub Pages, rebuilt on every push to main that touches it.
 # Pages cannot send the COOP/COEP headers the WebAssembly threads need: web/app/public/sw.js adds them
-# (the first visit reloads once).
+# (the first visit reloads once). The same site also goes into the portable program (web/portable): the rolling
+# "portable" pre-release (tag portable-latest), replaced on every run.
 name: pages
 
 on:
@@ -11,6 +12,7 @@ on:
       - 'native/**'
       - 'third_party/**'
       - 'scripts/build-web.sh'
+      - 'scripts/build-portable.sh'
       - 'shell.nix'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
@@ -69,3 +71,38 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # the site inside one program per OS: no install, no network (web/portable, scripts/build-portable.sh)
+  portable:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: web/portable/go.mod
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: build/web
+      - name: Build
+        run: |
+          mkdir -p build/web/site && tar -xf build/web/artifact.tar -C build/web/site
+          scripts/build-portable.sh
+      - name: Publish the portable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          short=$(git rev-parse --short HEAD)
+          {
+            echo "The web version as one program, built from \`main\` at ${short}. No install, works without a network."
+            echo
+            echo "Windows: download \`kepyur-portable.exe\` and run it; it opens kepyur in Edge (or Chrome). The adapter needs the WinUSB driver once (Zadig), as for the web version."
+            echo
+            echo "Web 版を 1 つの実行ファイルにしたものです（\`main\` の ${short}）。インストール不要・ネット接続なしで動きます。Windows では \`kepyur-portable.exe\` を実行すると Edge（または Chrome）で kepyur が開きます。アダプタには Web 版と同じく一度だけ Zadig で WinUSB ドライバの設定が必要です。"
+          } > notes.md
+          gh release delete portable-latest --yes --cleanup-tag || true
+          gh release create portable-latest build/portable/* --prerelease --target "$GITHUB_SHA" \
+            --title "portable (${short})" --notes-file notes.md

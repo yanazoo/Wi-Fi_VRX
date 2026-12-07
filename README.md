@@ -10,6 +10,7 @@
 > - **Buffalo WI-U3-866DHP**（`0411:03d0`）を試験的に追加しました。T4U v3 と同じ RTL8812BU で USB 3.0 です（未検証）。
 > - **HDZero Nano 90 の 540p90 / 540p60** をライブで復号できるようにしました（実機では未検証）。
 > - **アプリの表示を日本語化**しました（Web 版・Android・Quest）。端末やブラウザの言語が日本語なら日本語で表示されます。
+> - **Web 版のポータブル exe** を追加しました。インストール不要・ネット接続不要で、ダブルクリックするだけで動きます（下の「ポータブル版」）。
 >
 > 変更の一覧は [CHANGELOG](CHANGELOG.md) にあります。以下の Releases・Web 版・Issues はこのフォークのものです。
 > 本家については [gilankpam/kepyur](https://github.com/gilankpam/kepyur) を参照してください。
@@ -92,6 +93,21 @@ Quest では、左手の手のひらを自分に向けてピンチするか、�
   開き、Copy report を使ってください）。
 - **Linux:** `rtw88_8822bu` ドライバがアダプタを掴まないようにし、自分のユーザーにアクセス権を与えます（udev ルール）。
 - **macOS:** 設定は不要です。
+
+### ポータブル版（インストール不要・オフライン）
+
+[portable-latest](https://github.com/yanazoo/Wi-Fi_VRX/releases/tag/portable-latest) から `kepyur-portable.exe`（Windows。ARM の Windows は `kepyur-portable-arm64.exe`）を
+ダウンロードし、ダブルクリックするだけで動きます。インストールもネット接続も要りません。USB メモリに入れて持ち運べます。
+
+- Web 版の一式が exe の中に入っていて、パソコンの中だけ（`127.0.0.1:47851`）で配信し、Edge（Windows 10 / 11 に
+  標準で入っています）または Chrome のアプリウィンドウで開きます。そのウィンドウを閉じると exe も終了します。
+- 設定とアダプタの許可は exe の隣の `kepyur-data` フォルダに保存されます（書き込めない場所では、ユーザーの
+  ローカルのアプリデータに保存）。
+- Windows のドライバ設定（上の Zadig で WinUSB）は、この版でも最初に一度必要です。
+- 署名のない exe なので、初回は SmartScreen が「Windows によって PC が保護されました」と出すことがあります
+  （「詳細情報」→「実行」）。
+- Linux 用（`kepyur-portable-linux`）と macOS（Apple シリコン）用（`kepyur-portable-macos`）もあります。
+- main ブランチが更新されるたびに GitHub Actions が作り直します。
 
 ## 既知の問題
 

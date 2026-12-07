@@ -10,6 +10,7 @@
 > - The **Buffalo WI-U3-866DHP** (`0411:03d0`) is added experimentally: the T4U v3's RTL8812BU on USB 3.0 (untested).
 > - **HDZero Nano 90 540p90 / 540p60** are decoded live (not yet tested on air).
 > - **The app speaks Japanese** (web, Android, Quest) where the device or browser language is Japanese.
+> - **A portable exe of the web version:** no install and no internet, just double-click it (see "Portable" below).
 >
 > The full list is in the [changelog](CHANGELOG.md). Releases, the web version and issues below are this fork's; for
 > the original project see [gilankpam/kepyur](https://github.com/gilankpam/kepyur).
@@ -95,6 +96,20 @@ Settings and the readout.
   and use Copy report).
 - **Linux:** keep the `rtw88_8822bu` driver off the adapter and give your user access to it (a udev rule).
 - **macOS:** nothing to set up.
+
+### Portable (no install, offline)
+
+Download `kepyur-portable.exe` (Windows; `kepyur-portable-arm64.exe` for Windows on ARM) from
+[portable-latest](https://github.com/yanazoo/Wi-Fi_VRX/releases/tag/portable-latest) and double-click it: nothing to install, no internet needed, and it runs from a USB stick.
+
+- The whole web version is inside it. It serves it on this computer only (`127.0.0.1:47851`) and opens it in an
+  Edge (built into Windows 10 / 11) or Chrome app window; closing that window ends the program.
+- Settings and the adapter permission are kept in a `kepyur-data` folder beside the exe (or in your local app
+  data where that folder cannot be written).
+- The Windows driver step above (WinUSB with Zadig) is still needed once.
+- The exe is unsigned: SmartScreen may say "Windows protected your PC" the first time (More info → Run anyway).
+- Also for Linux (`kepyur-portable-linux`) and macOS on Apple silicon (`kepyur-portable-macos`).
+- GitHub Actions rebuilds it on every push to main.
 
 ## Known issues
 
