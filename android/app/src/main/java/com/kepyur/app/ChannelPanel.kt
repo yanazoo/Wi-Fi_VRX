@@ -18,7 +18,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import kotlin.math.abs
 
-val SCAN_FOR = listOf("All", "Analog", "HDZero")
+val SCAN_FOR get() = listOf("All", "Analog", "HDZero").map { tr(it) }
 
 fun scanSystems(segment: Int): Int = when (segment) {
     1 -> Native.SCAN_ANALOG
@@ -27,9 +27,9 @@ fun scanSystems(segment: Int): Int = when (segment) {
 }
 
 fun rowState(p: Pilot, watching: Boolean): Pair<String, Tone> = when {
-    watching -> "Watching" to Tone.ACCENT
-    p.ageS <= 15 -> "Live" to Tone.MUTED
-    else -> "seen ${p.ageS}s ago" to Tone.CAUTION
+    watching -> tr("Watching") to Tone.ACCENT
+    p.ageS <= 15 -> tr("Live") to Tone.MUTED
+    else -> tr("seen {n}s ago", "n" to p.ageS) to Tone.CAUTION
 }
 
 // pilots come only from scans: a channel watched from Last used or by hand gets a row of its own, first
@@ -37,7 +37,7 @@ fun panelRows(pilots: List<Pilot>, w: Watch?): List<Pilot> =
     if (w == null || pilots.any { it.kind == w.kind && abs(it.mhz - w.mhz) < 4 }) pilots
     else listOf(Pilot(w.kind, w.mhz, w.name, "", w.bars, 0)) + pilots
 
-fun countText(mode: String, n: Int): String = if (mode == "scan") "$n found so far" else "$n found"
+fun countText(mode: String, n: Int): String = if (mode == "scan") tr("{n} found so far", "n" to n) else tr("{n} found", "n" to n)
 
 fun label(ctx: Context, text: String, sp: Float, weight: Int, color: Int, mono: Boolean = false) = TextView(ctx).apply {
     this.text = text
@@ -93,10 +93,10 @@ class ChannelPanel(ctx: Context, private val onPick: (Pilot) -> Unit, onRescan: 
     private val lastBadge = FrameLayout(ctx)
     private var last: Tuned? = null
     private var scanned = false   // a scan has run since the app started: until then the empty list asks for one
-    private val rescan = small(secondaryButton(ctx, "Scan", R.drawable.ic_refresh) { onRescan(seg.selected) })
-    private val emptyTitle = label(ctx, "Scan to find your video", 18f, 600, K.TEXT)
-    private val emptyBody = label(ctx, "Choose what to scan for, then Scan.", 13f, 400, K.TEXT2)
-    private val emptyScan = small(primaryButton(ctx, "Scan", R.drawable.ic_refresh) { onRescan(seg.selected) })
+    private val rescan = small(secondaryButton(ctx, tr("Scan"), R.drawable.ic_refresh) { onRescan(seg.selected) })
+    private val emptyTitle = label(ctx, tr("Scan to find your video"), 18f, 600, K.TEXT)
+    private val emptyBody = label(ctx, tr("Choose what to scan for, then Scan."), 13f, 400, K.TEXT2)
+    private val emptyScan = small(primaryButton(ctx, tr("Scan"), R.drawable.ic_refresh) { onRescan(seg.selected) })
 
     /** False while the panel is the start screen: no X, nothing behind it to go back to. */
     var closable = true
@@ -114,18 +114,18 @@ class ChannelPanel(ctx: Context, private val onPick: (Pilot) -> Unit, onRescan: 
         setPadding(0, 0, 0, 0)   // the inset would otherwise become negative padding
 
         val header = LinearLayout(ctx).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(16f), dp(6f), dp(6f), dp(4f)) }
-        header.addView(label(ctx, "Channels", 18f, 600, K.TEXT))
+        header.addView(label(ctx, tr("Channels"), 18f, 600, K.TEXT))
         header.addView(count, LayoutParams(0, -2, 1f).apply { marginStart = dp(10f) })
         header.addView(ImageView(ctx).apply {
             setImageDrawable(ctx.getDrawable(R.drawable.ic_gear)!!.mutate().apply { setTint(K.TEXT2) })
             setPadding(dp(13f), dp(13f), dp(13f), dp(13f))
-            contentDescription = "Settings"
+            contentDescription = tr("Settings")
             setOnClickListener { onSettings() }
         }, LayoutParams(dp(48f), dp(48f)))
         header.addView(close.apply {
             setImageDrawable(ctx.getDrawable(R.drawable.ic_close)!!.mutate().apply { setTint(K.TEXT2) })
             setPadding(dp(13f), dp(13f), dp(13f), dp(13f))
-            contentDescription = "Close channel list"
+            contentDescription = tr("Close channel list")
             setOnClickListener { onClose() }
         }, LayoutParams(dp(48f), dp(48f)))
         addView(header)
@@ -144,7 +144,7 @@ class ChannelPanel(ctx: Context, private val onPick: (Pilot) -> Unit, onRescan: 
         col.addView(progress, LayoutParams(-1, dp(6f)).apply { topMargin = dp(7f) })
         col.addView(listening, LayoutParams(-1, -2).apply { topMargin = dp(7f) })
         scanBar.addView(col, LayoutParams(0, -2, 1f))
-        scanBar.addView(small(secondaryButton(ctx, "Stop") { onStop() }), LayoutParams(-2, dp(48f)).apply { marginStart = dp(10f) })
+        scanBar.addView(small(secondaryButton(ctx, tr("Stop")) { onStop() }), LayoutParams(-2, dp(48f)).apply { marginStart = dp(10f) })
         addView(scanBar)
 
         addView(line(), LayoutParams(-1, dp(1f)))
@@ -156,7 +156,7 @@ class ChannelPanel(ctx: Context, private val onPick: (Pilot) -> Unit, onRescan: 
                 LayoutParams(dp(18f), dp(18f)))
             addView(LinearLayout(ctx).apply {
                 orientation = VERTICAL
-                addView(label(ctx, "Last used", 12f, 500, K.TEXT3))
+                addView(label(ctx, tr("Last used"), 12f, 500, K.TEXT3))
                 addView(lastName, LayoutParams(-2, -2).apply { topMargin = dp(4f) })
             }, LayoutParams(0, -2, 1f).apply { marginStart = dp(10f) })
             addView(lastBadge)
@@ -180,7 +180,7 @@ class ChannelPanel(ctx: Context, private val onPick: (Pilot) -> Unit, onRescan: 
         addView(line(), LayoutParams(-1, dp(1f)))
         addView(FrameLayout(ctx).apply {
             setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
-            addView(small(secondaryButton(ctx, "Tune manually", R.drawable.ic_grid) { onTuneManually() }), FrameLayout.LayoutParams(-1, dp(48f)))
+            addView(small(secondaryButton(ctx, tr("Tune manually"), R.drawable.ic_grid) { onTuneManually() }), FrameLayout.LayoutParams(-1, dp(48f)))
         })
     }
 
@@ -188,8 +188,8 @@ class ChannelPanel(ctx: Context, private val onPick: (Pilot) -> Unit, onRescan: 
         val scanning = s.mode == "scan"
         if (scanning && !scanned) {
             scanned = true
-            rescan.text = "Rescan"; emptyScan.text = "Rescan"
-            emptyTitle.put("Nothing found"); emptyBody.put("Is the drone powered, and its video transmitter on?")
+            rescan.text = tr("Rescan"); emptyScan.text = tr("Rescan")
+            emptyTitle.put(tr("Nothing found")); emptyBody.put(tr("Is the drone powered, and its video transmitter on?"))
         }
         // Last used: one tap back to it while nothing is watched
         val showLast = watching == null && last != null
@@ -197,17 +197,17 @@ class ChannelPanel(ctx: Context, private val onPick: (Pilot) -> Unit, onRescan: 
         if (showLast && last != this.last) {
             this.last = last
             lastName.put(channelLabel(nearestChannel(channels, last!!.hz / 1e6)?.name ?: "", last.hz / 1e6))
-            lastBadge.removeAllViews(); lastBadge.addView(sourceBadge(context, last.kind, "Analog"))
+            lastBadge.removeAllViews(); lastBadge.addView(sourceBadge(context, last.kind, tr("Analog")))
         }
         count.put(countText(s.mode, s.pilots.size))
         idleBar.visibility = if (scanning) GONE else VISIBLE
         scanBar.visibility = if (scanning) VISIBLE else GONE
         if (scanning) {
-            scanTitle.put("Scanning · " + SCAN_FOR[seg.selected])
-            step.put("step ${s.scanStep} of ${s.scanSteps}")
+            scanTitle.put(tr("Scanning · {what}", "what" to SCAN_FOR[seg.selected]))
+            step.put(tr("step {a} of {b}", "a" to s.scanStep, "b" to s.scanSteps))
             progress.f = if (s.scanSteps > 0) s.scanStep.toFloat() / s.scanSteps else 0f
             val mhz = s.freqHz / 1e6
-            listening.put("listening on " + channelLabel(nearestChannel(channels, mhz)?.name ?: "", mhz))
+            listening.put(tr("listening on {ch}", "ch" to channelLabel(nearestChannel(channels, mhz)?.name ?: "", mhz)))
         }
         val ps = panelRows(s.pilots, if (watching != null) s.watch else null)
         val nothing = !scanning && ps.isEmpty()
@@ -253,7 +253,7 @@ class ChannelPanel(ctx: Context, private val onPick: (Pilot) -> Unit, onRescan: 
         col.addView(name)
         col.addView(LinearLayout(context).apply {
             gravity = Gravity.CENTER_VERTICAL
-            addView(sourceBadge(context, p.kind, p.std.ifEmpty { "Analog" }))
+            addView(sourceBadge(context, p.kind, p.std.ifEmpty { tr("Analog") }))
             addView(state, LayoutParams(-2, -2).apply { marginStart = dp(8f) })
         }, LayoutParams(-2, -2).apply { topMargin = dp(6f) })
         v.addView(col, LayoutParams(0, -2, 1f).apply { marginStart = dp(13f) })

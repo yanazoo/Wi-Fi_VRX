@@ -1,11 +1,37 @@
 <script>
   // The adapter's one-time driver setup (Windows: WinUSB with Zadig; Linux: a udev rule; macOS: nothing)
   import Sheet from './widgets/Sheet.svelte';
+  import { t, lang } from './lib/i18n.js';
   let { onback } = $props();
 </script>
 
-<Sheet title="Set up the adapter (once)" {onback}>
+<Sheet title={t('Set up the adapter (once)')} {onback}>
   <div class="guide">
+    {#if lang === 'ja'}
+    <p>ブラウザが使える USB 機器は、Microsoft の汎用ドライバ <b>WinUSB</b> が割り当てられたものだけです。Windows は
+    アダプタに Wi-Fi 用のドライバを割り当てるので、<b>Zadig</b> で一度だけ入れ替えてください:</p>
+    <ol>
+    <li>アダプタを挿し、<a href="https://zadig.akeo.ie/" target="_blank" rel="noopener">Zadig</a> をダウンロードします。</li>
+    <li>Zadig を起動し、<b>Options → List All Devices</b> をオンにします。</li>
+    <li>一覧からアダプタを選びます（T4U v3 は <b>802.11ac NIC</b> と表示されます）。USB ID が
+    <b>2357 0115</b>（T4U v3）、<b>2357 012D</b>（T3U）、<b>2357 0138</b>（T3U Plus）、
+    <b>2357 012E</b>（T3U Nano）、<b>0411 03D0</b>（Buffalo WI-U3-866DHP）のどれかであることを確認します。</li>
+    <li>入れ替え先のドライバに <b>WinUSB</b> を選び、<b>Replace Driver</b>（または Install Driver）を押します。</li>
+    <li>このページに戻って「<b>接続</b>」を押します。先にアダプタを使っている他のプログラムを閉じてください。</li>
+    </ol>
+    <p class="small dim">これ以降、このパソコンではアダプタを普通の Wi-Fi アダプタとしては使えなくなります。元に戻すには、
+    デバイス マネージャーでデバイスを（ドライバごと）アンインストールしてから挿し直してください。他の Realtek アダプタでの
+    同じ Zadig の手順は OpenIPC の
+    <a href="https://docs.openipc.org/use-cases/fpv/net-cards/rtl8812au/" target="_blank" rel="noopener">アダプタの解説</a>
+    にもあります。</p>
+    <h3>Linux</h3>
+    <p class="small">カーネルのドライバをアダプタから外し、自分のユーザーで開けるようにします:
+    <code>sudo modprobe -r rtw88_8822bu</code>（または <code>rtw88_8822bu</code> をブラックリストに登録）と、次のような udev ルール
+    <code>{'SUBSYSTEM=="usb", ATTR{idVendor}=="2357", ATTR{idProduct}=="0115|012d|0138|012e", MODE="0666"'}</code>
+    （Buffalo WI-U3-866DHP は <code>{'ATTR{idVendor}=="0411", ATTR{idProduct}=="03d0"'}</code>）。</p>
+    <h3>macOS</h3>
+    <p class="small">設定は不要です。</p>
+    {:else}
     <p>A browser can only use a USB device that has Microsoft's generic <b>WinUSB</b> driver. Windows gives the
     adapter its Wi-Fi driver, so swap it once with <b>Zadig</b>:</p>
     <ol>
@@ -28,6 +54,7 @@
     (Buffalo WI-U3-866DHP: <code>{'ATTR{idVendor}=="0411", ATTR{idProduct}=="03d0"'}</code>).</p>
     <h3>macOS</h3>
     <p class="small">Nothing to set up.</p>
+    {/if}
   </div>
 </Sheet>
 

@@ -9,6 +9,7 @@
 >   映像は出せません（Web 版・Windows で確認済み。下の対応アダプタ表を参照）。
 > - **Buffalo WI-U3-866DHP**（`0411:03d0`）を試験的に追加しました。T4U v3 と同じ RTL8812BU で USB 3.0 です（未検証）。
 > - **HDZero Nano 90 の 540p90 / 540p60** をライブで復号できるようにしました（実機では未検証）。
+> - **アプリの表示を日本語化**しました（Web 版・Android・Quest）。端末やブラウザの言語が日本語なら日本語で表示されます。
 >
 > 変更の一覧は [CHANGELOG](CHANGELOG.md) にあります。以下の Releases・Web 版・Issues はこのフォークのものです。
 > 本家については [gilankpam/kepyur](https://github.com/gilankpam/kepyur) を参照してください。

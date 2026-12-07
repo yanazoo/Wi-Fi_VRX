@@ -41,23 +41,23 @@ class Controls(ctx: Context, private val onTune: () -> Unit, private val onStats
     init {
         orientation = VERTICAL
         visibility = GONE; alpha = 0f
-        item(R.drawable.ic_grid, 60f, "Tune", onTune) {
+        item(R.drawable.ic_grid, 60f, tr("Tune"), onTune) {
             LinearLayout(context).apply {
                 orientation = VERTICAL
                 addView(TextView(context).apply {
-                    text = "Tune"; typeface = Fonts.sans(context, 500); setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12f); setTextColor(K.TEXT3)
+                    text = tr("Tune"); typeface = Fonts.sans(context, 500); setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12f); setTextColor(K.TEXT3)
                 })
                 addView(channel)
             }
         }
-        statsIcon = item(R.drawable.ic_eye_off, 52f, "Stats, off", onStats) { word("Stats") }.getChildAt(0) as ImageView
-        item(R.drawable.ic_gear, 52f, "Settings", onSettings) { word("Settings") }
+        statsIcon = item(R.drawable.ic_eye_off, 52f, tr("Stats, {s}", "s" to tr("off")), onStats) { word(tr("Stats")) }.getChildAt(0) as ImageView
+        item(R.drawable.ic_gear, 52f, tr("Settings"), onSettings) { word(tr("Settings")) }
     }
 
     /** Eye when the stats are showing, crossed out when not. */
     fun setStats(on: Boolean) {
         statsIcon.setImageDrawable(tinted(if (on) R.drawable.ic_eye else R.drawable.ic_eye_off))
-        (statsIcon.parent as View).contentDescription = if (on) "Stats, on" else "Stats, off"
+        (statsIcon.parent as View).contentDescription = tr("Stats, {s}", "s" to tr(if (on) "on" else "off"))
     }
 
     fun setChannel(name: String) { if (channel.text != name) channel.text = name }

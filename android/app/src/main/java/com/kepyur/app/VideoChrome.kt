@@ -76,7 +76,7 @@ class VideoChrome(ctx: Context) : FrameLayout(ctx) {
             val on = stutterMs > 0
             border.visibility = if (on) VISIBLE else GONE
             tab.visibility = if (on) VISIBLE else GONE
-            if (on) tab.text = "STUTTER · frame held $stutterMs ms"
+            if (on) tab.text = tr("STUTTER · frame held {ms} ms", "ms" to stutterMs)
         }
     }
 }

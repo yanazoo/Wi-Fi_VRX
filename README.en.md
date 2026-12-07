@@ -9,6 +9,7 @@
 >   video (checked with the web version on Windows; see the adapter table below).
 > - The **Buffalo WI-U3-866DHP** (`0411:03d0`) is added experimentally: the T4U v3's RTL8812BU on USB 3.0 (untested).
 > - **HDZero Nano 90 540p90 / 540p60** are decoded live (not yet tested on air).
+> - **The app speaks Japanese** (web, Android, Quest) where the device or browser language is Japanese.
 >
 > The full list is in the [changelog](CHANGELOG.md). Releases, the web version and issues below are this fork's; for
 > the original project see [gilankpam/kepyur](https://github.com/gilankpam/kepyur).

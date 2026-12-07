@@ -7,6 +7,7 @@
   import Icon from './widgets/Icon.svelte';
   import { AppState } from './lib/signal.js';
   import { HDZ_MODES, HDZERO } from './lib/kinds.js';
+  import { t } from './lib/i18n.js';
   let { app, debug = false, onback } = $props();
 
   let page = $state(0);
@@ -18,67 +19,67 @@
   const build = typeof __BUILD__ === 'string' ? __BUILD__ : 'dev';
 </script>
 
-<Sheet title="Settings" {onback}>
+<Sheet title={t('Settings')} {onback}>
   <nav>
     {#each PAGES as p, i}
-      <button class:on={page === i} aria-current={page === i ? 'page' : undefined} onclick={() => (page = i)}><span class="bar"></span>{p}</button>
+      <button class:on={page === i} aria-current={page === i ? 'page' : undefined} onclick={() => (page = i)}><span class="bar"></span>{t(p)}</button>
     {/each}
   </nav>
   <div class="scroll">
     {#if page === 0}
-      <h2>Video</h2><p class="sub">Settings that cost CPU or add latency say so.</p>
+      <h2>{t('Video')}</h2><p class="sub">{t('Settings that cost CPU or add latency say so.')}</p>
       <div class="row">
-        <div class="col"><div class="head"><b>Colour filter</b><span class="tag"><Icon name="chip" size={12} />More CPU</span></div>
-          <p>Fewer rainbow fringes on fine detail and OSD text. Uses more CPU.</p></div>
-        <Toggle label="Colour filter" checked={app.settings.comb} onchange={(v) => app.setPref('comb', v)} />
+        <div class="col"><div class="head"><b>{t('Colour filter')}</b><span class="tag"><Icon name="chip" size={12} />{t('More CPU')}</span></div>
+          <p>{t('Fewer rainbow fringes on fine detail and OSD text. Uses more CPU.')}</p></div>
+        <Toggle label={t('Colour filter')} checked={app.settings.comb} onchange={(v) => app.setPref('comb', v)} />
       </div>
       <div class="row">
-        <div class="col"><div class="head"><b>Diversity</b><span class="tag"><Icon name="chip" size={12} />More CPU</span></div>
-          <p>Combine adds both antennas (A and B) together: the steadiest picture through fades, more CPU. Best receives on the better one alone: less CPU.</p></div>
-        <div class="w200"><Segmented options={['Combine', 'Best']} selected={Math.max(modes.indexOf(app.settings.diversity), 0)} label="Diversity"
+        <div class="col"><div class="head"><b>{t('Diversity')}</b><span class="tag"><Icon name="chip" size={12} />{t('More CPU')}</span></div>
+          <p>{t('Combine adds both antennas (A and B) together: the steadiest picture through fades, more CPU. Best receives on the better one alone: less CPU.')}</p></div>
+        <div class="w200"><Segmented options={['Combine', 'Best']} selected={Math.max(modes.indexOf(app.settings.diversity), 0)} label={t('Diversity')}
           onselect={(i) => app.setPref('diversity', modes[i])} /></div>
       </div>
       <div class="row">
-        <div class="col"><div class="head"><b>HDZero mode</b></div>
-          <p>Auto follows the VTX (720p60, or a Nano 90's 720p / 540p90 / 540p60). Pick one if Auto does not lock.
-            {#if app.status?.hdzMode && app.status?.watch?.kind === HDZERO}<br /><span class="mono2">Decoding {app.status.hdzMode}{app.status.hdzAuto ? ' (auto)' : ''}</span>{/if}</p></div>
+        <div class="col"><div class="head"><b>{t('HDZero mode')}</b></div>
+          <p>{t('Auto follows the VTX (720p60, or a Nano 90\'s 720p / 540p90 / 540p60). Pick one if Auto does not lock.')}
+            {#if app.status?.hdzMode && app.status?.watch?.kind === HDZERO}<br /><span class="mono2">{t('Decoding {m}', { m: app.status.hdzMode })}{app.status.hdzAuto ? t(' (auto)') : ''}</span>{/if}</p></div>
         <div class="w400"><Segmented options={['Auto', '720p', '720p N90', '540p90', '540p60']} selected={Math.max(HDZ_MODES.indexOf(app.settings.hdzMode), 0)}
-          label="HDZero mode" onselect={(i) => app.setPref('hdzMode', HDZ_MODES[i])} /></div>
+          label={t('HDZero mode')} onselect={(i) => app.setPref('hdzMode', HDZ_MODES[i])} /></div>
       </div>
-      <p class="sub foot">If the readout shows dropped frames, turn these off first.</p>
+      <p class="sub foot">{t('If the readout shows dropped frames, turn these off first.')}</p>
     {:else if page === 1}
-      <h2>Link status</h2><p class="sub">Channel · frequency, signal A and B, FPS and latency.</p>
+      <h2>{t('Link status')}</h2><p class="sub">{t('Channel · frequency, signal A and B, FPS and latency.')}</p>
       <div class="row">
-        <div class="col"><div class="head"><b>Show on video</b></div><p>Shown on the video view at all times.</p></div>
-        <Toggle label="Show link status on video" checked={app.settings.readout} onchange={(v) => app.setPref('readout', v)} />
+        <div class="col"><div class="head"><b>{t('Show on video')}</b></div><p>{t('Shown on the video view at all times.')}</p></div>
+        <Toggle label={t('Show link status on video')} checked={app.settings.readout} onchange={(v) => app.setPref('readout', v)} />
       </div>
       <div class="row">
-        <div class="col"><div class="head"><b>Position</b></div>
-          <p>Left and right sit in the black bars beside a 4:3 picture, stacked. Top and bottom run along the screen edge in one line.</p></div>
-        <div class="w300"><Segmented options={['Left', 'Right', 'Top', 'Bottom']} selected={Math.max(positions.indexOf(app.settings.readoutPos), 0)}
-          label="Position" onselect={(i) => app.setPref('readoutPos', positions[i])} /></div>
+        <div class="col"><div class="head"><b>{t('Position')}</b></div>
+          <p>{t('Left and right sit in the black bars beside a 4:3 picture, stacked. Top and bottom run along the screen edge in one line.')}</p></div>
+        <div class="w300"><Segmented options={['Left', 'Right', 'Top', 'Bottom'].map((x) => t(x))} selected={Math.max(positions.indexOf(app.settings.readoutPos), 0)}
+          label={t('Position')} onselect={(i) => app.setPref('readoutPos', positions[i])} /></div>
       </div>
     {:else}
-      <h2>About</h2>
-      <div class="row"><div class="col"><div class="head"><b>Kepyur</b></div><p>Version</p></div><span class="mono">{build}</span></div>
+      <h2>{t('About')}</h2>
+      <div class="row"><div class="col"><div class="head"><b>Kepyur</b></div><p>{t('Version')}</p></div><span class="mono">{build}</span></div>
       <div class="row">
-        <div class="col"><div class="head"><b>Adapter</b></div><p class="mono2">{adapter}</p></div>
-        {#if app.state === AppState.RUNNING}<span class="ready"><Icon name="check" size={18} />Ready</span>{/if}
+        <div class="col"><div class="head"><b>{t('Adapter')}</b></div><p class="mono2">{adapter}</p></div>
+        {#if app.state === AppState.RUNNING}<span class="ready"><Icon name="check" size={18} />{t('Ready')}</span>{/if}
       </div>
       <button class="dev" aria-expanded={dev} onclick={() => (dev = !dev)}>
-        <span class="chev" class:open={dev}><Icon name="back" size={18} /></span>Developer tools
+        <span class="chev" class:open={dev}><Icon name="back" size={18} /></span>{t('Developer tools')}
       </button>
       {#if dev}
         <div class="devbody">
           <div class="row">
-            <div class="col"><div class="head"><b>USB test</b><span class="tag"><Icon name="warning" size={12} />Stops video</span></div>
-              <p>Measures adapter throughput for bug reports. For developers.</p>
+            <div class="col"><div class="head"><b>{t('USB test')}</b><span class="tag"><Icon name="warning" size={12} />{t('Stops video')}</span></div>
+              <p>{t('Measures adapter throughput for bug reports. For developers.')}</p>
               {#if app.testLine}<p class="mono2">{app.testLine}</p>{/if}</div>
-            <Button label="Run test" small disabled={app.testLine != null} onclick={() => app.startUsbTest()} />
+            <Button label={t('Run test')} small disabled={app.testLine != null} onclick={() => app.startUsbTest()} />
           </div>
           {#if debug}
             <div class="row">
-              <div class="col"><div class="head"><b>Analog watch rate</b></div><p>From the next watch. 20 MS/s is the default.</p></div>
+              <div class="col"><div class="head"><b>{t('Analog watch rate')}</b></div><p>{t('From the next watch. 20 MS/s is the default.')}</p></div>
               <div class="btns"><Button label="40 MS/s" small onclick={() => app.command('watchrate 1')} />
                 <Button label="20 MS/s" small onclick={() => app.command('watchrate 2')} /></div>
             </div>

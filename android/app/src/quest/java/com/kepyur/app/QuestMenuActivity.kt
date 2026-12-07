@@ -84,7 +84,7 @@ class QuestMenuActivity : Activity() {
                 .also { q.settings = it; it.refresh(q.state == AppState.RUNNING, null) }
             Page.CARD -> StatusCard(this).also { c ->
                 // and Settings, which the Quest needs with no radio (the view's distance and size)
-                val settings = secondaryButton(this, "Settings", R.drawable.ic_gear) { wanted = Page.SETTINGS; show(Page.SETTINGS) }
+                val settings = secondaryButton(this, tr("Settings"), R.drawable.ic_gear) { wanted = Page.SETTINGS; show(Page.SETTINGS) }
                 q.lastCard?.let { c.show(it.icon, it.tone, it.ring, it.title, it.body, it.detail, it.buttons.map { b -> b(this) } + settings) }
             }
         }

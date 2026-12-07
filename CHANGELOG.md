@@ -1,104 +1,100 @@
-# Changelog
+# 変更履歴
 
-## Unreleased
+## 未リリース
 
-- **Buffalo WI-U3-866DHP (`0411:03d0`) is recognised** on Android, the Quest and the web version
-  (experimental, untested). Linux's rtw88 driver lists it as an RTL8812BU, the T4U v3's chip, and its plug is
-  USB 3.0, so it should show video like the T4U v3. Its id is added to wifi-sdr's alias table by
-  `patches/wifi-sdr/0002-buffalo-wi-u3-866dhp-alias.patch`.
-- **HDZero Nano 90 modes, live (not yet tested on air).** 540p90, 540p60 and the Nano 90's own 720p60
-  layout are now decoded live, not only replayed one picture at a time: the radio follows the mode the VTX
-  reports (Settings → Video → HDZero mode: Auto, or a fixed mode if Auto does not lock). 540p60 is the
-  narrow (17 MS/s) band; the resampler now outputs either rate. The 540p picture is 720 × 536. Checked
-  only on a synthetic signal in each mode (`kp_hdz_modes_test`); the layouts, rates and frame lengths come
-  from gilankpam/kepyur#9 and #10 (fumimatsu, fehimtahiri) and the hdzero-vtx firmware.
-- **This fork's README is in Japanese** ([README.md](README.md); English: [README.en.md](README.en.md)), says
-  it is a fork of [gilankpam/kepyur](https://github.com/gilankpam/kepyur), and links to this repository's
-  releases, issues and web version.
-- **TP-Link Archer T3U Nano (`2357:012e`) is recognised** on Android, the Quest and the web version. It is the
-  same RTL8812BU as the T3U, but TP-Link gives its plug as USB 2.0, and video needs USB 3 (the chip streams
-  2.5–5 MS/s on USB 2; analog is watched at 20 MS/s, HDZero at 40). So it shows no video: the app says the
-  adapter is USB 2 only, instead of asking for a USB 3 cable (checked with the web version on Windows: it is
-  found, opens, and stays at USB 2).
+- **アプリの表示を日本語化。** 日本語の端末やブラウザでは、Web 版・Android・Quest の画面（スタート画面、
+  チャンネル一覧、手動選局、設定、エラー表示、Windows のドライバ設定手順など）が日本語で表示されます。
+  それ以外の言語では従来どおり英語です。Web 版は `?lang=ja` / `?lang=en` で切り替えて確認できます。訳語は
+  Web 版 `web/app/src/lib/i18n.js` と Android 版 `I18n.kt` の辞書にあり、どちらにも {name} の差し込み漏れを
+  確かめるテストがあります。
+- **Buffalo WI-U3-866DHP（`0411:03d0`）を認識するようにしました**（Android・Quest・Web 版。試験対応・未検証）。
+  Linux の rtw88 ドライバではこの ID が RTL8812BU（T4U v3 と同じチップ）として登録されており、インターフェースも
+  USB 3.0 なので、T4U v3 と同じく映像が出るはずです。ID は `patches/wifi-sdr/0002-buffalo-wi-u3-866dhp-alias.patch`
+  で wifi-sdr の別名表に追加しています。
+- **HDZero Nano 90 のモードをライブで復号（実機では未検証）。** 540p90・540p60・Nano 90 独自の 720p60 を、
+  1 枚ずつのリプレイだけでなくライブで復号できるようになりました。受信機は VTX が知らせるモードに追従します
+  （設定 → 映像 → HDZero モード: Auto、または Auto で映らないときは固定）。540p60 は狭帯域（17 MS/s）で、
+  リサンプラはどちらのレートでも出力できるようになりました。540p の映像は 720 × 536 です。確認は各モードの
+  模擬信号（`kp_hdz_modes_test`）のみで、レイアウト・レート・フレーム長は gilankpam/kepyur#9・#10
+  （fumimatsu 氏・fehimtahiri 氏）と hdzero-vtx ファームウェアによります。
+- **このフォークの README を日本語化**（[README.md](README.md)、英語版は [README.en.md](README.en.md)）。
+  [gilankpam/kepyur](https://github.com/gilankpam/kepyur) のフォークであることを明記し、Releases・Issues・
+  Web 版のリンクをこのリポジトリに向けました。
+- **TP-Link Archer T3U Nano（`2357:012e`）を認識するようにしました**（Android・Quest・Web 版）。T3U と同じ
+  RTL8812BU ですが、TP-Link の仕様ではインターフェースが USB 2.0 で、映像には USB 3 が必要です（このチップは
+  USB 2 では 2.5〜5 MS/s しか流せませんが、アナログは 20 MS/s、HDZero は 40 MS/s で受信します）。そのため映像は
+  出せず、アプリは USB 3 ケーブルを求める代わりに「このアダプタは USB 2 専用です」と表示します（Web 版・Windows
+  で確認: 認識され、開けるが、USB 2 のまま）。
 
 ## v0.0.2 — 2026-12-05
 
-- **Analog keeps its picture on a weak signal.** Where the picture used to tear, drop fields and go to
-  "no signal", it now stays in place and gets snowy instead: the line and field timing are held through
-  noise and short dropouts (up to 5 s, then it searches again), and a narrower channel filter comes in by
-  itself while the signal is noisy. On a bench recording with noise added the old decoder showed 150 of 297
-  pictures at 4 dB carrier-to-noise and lost lock three times; this one shows all of them and loses none.
-  The decoder work is [fpvDROID](https://github.com/Auburn/fpvDROID)'s, brought back into kepyur. Not yet
-  flown.
-- **Colour filter for PAL too.** Settings → Video → Colour filter (was NTSC colour filter) is fpvDROID's comb
-  filter over whole lines, which works on both standards.
-- **The NTSC picture is 720 × 484** (was 480) and a little wider on both standards: the whole camera picture and
-  the outer OSD characters, which were cut by about a third.
+- **アナログで電波が弱くても映像を保つように。** これまで映像が裂けたり、フィールドが落ちたり、「信号なし」に
+  なったりした場面でも、映像はその場にとどまり、代わりに砂嵐が増えるようになりました。ライン・フィールドの
+  タイミングをノイズや短い途切れの間も保持し（最大 5 秒、その後は探し直し）、信号がノイズっぽい間は自動で狭い
+  チャンネルフィルタに切り替わります。ノイズを加えたベンチ録画では、搬送波対雑音比 4 dB で旧デコーダは 297 枚中
+  150 枚を表示し、ロックを 3 回失いましたが、新しいものは全部表示し、一度も失いません。デコーダは
+  [fpvDROID](https://github.com/Auburn/fpvDROID) の成果を kepyur に取り込んだものです。実飛行では未確認。
+- **カラーフィルタが PAL にも対応。** 設定 → 映像 → カラーフィルタ（旧: NTSC カラーフィルタ）は fpvDROID の
+  ライン全体にかけるくし形フィルタで、両方式で働きます。
+- **NTSC の映像は 720 × 484 に**（旧 480）。両方式で少し横に広がり、約 3 分の 1 が切れていたカメラ映像の端と
+  OSD の外側の文字が全部見えるようになりました。
 
-- **HDZero keeps its picture on a weak signal.** The picture used to freeze well before the signal was
-  unusable: the start of each frame was no longer recognised in noise, although the picture itself was still
-  nearly clean. It now keeps coming, more and more speckled, until the signal is really gone, and parts that are
-  noise alone are left out so the last good picture stays in their place. On recordings of a VTX on a drone
-  indoors it showed between a tenth and three quarters of the frames before and nearly all of them now; with
-  noise added on the bench the picture now lasts about 8 dB further.
+- **HDZero で電波が弱くても映像を保つように。** これまでは、映像自体はまだほぼきれいなのに、ノイズの中で各
+  フレームの始まりを見つけられなくなり、使えなくなるずっと前に映像が止まっていました。今は信号が本当に
+  なくなるまで、斑点が増えながらも映像が続きます。ノイズだけの部分は使わず、最後の良い映像をその場所に
+  残します。屋内のドローンに載せた VTX の録画では、以前は 1 割から 4 分の 3 のフレームしか表示できなかったのが、
+  今はほぼ全部表示します。ベンチでノイズを加えた場合、映像が続く範囲が約 8 dB 広がりました。
 
-- **Fewer stutters with HDZero on phones.** With the low-latency picture the stream from the adapter restarted
-  20 to 40 times a minute on one phone, each a 0.2 s freeze. A block of samples that arrives late or with a
-  part missing is now used as it is, the missing part blank, instead of starting the stream over.
+- **スマホで HDZero のカクつきが減少。** 低遅延表示のとき、ある機種ではアダプタからのストリームが 1 分に 20〜40
+  回やり直しになり、そのたびに 0.2 秒止まっていました。遅れて届いたり一部が欠けたりしたサンプルのブロックを、
+  ストリームをやり直さずにそのまま使い（欠けた部分は空白）ます。
 
-- **Analog is watched at 20 MS/s from the start.** The picture is the same as at 40 (the adapter's filter passes
-  the same 20 MHz either way) for half the data: less work for the phone and a steadier USB link. Before, a
-  watch began at 40 and fell back to 20 only after the link had faulted three times.
+- **アナログは最初から 20 MS/s で受信。** 映像は 40 MS/s のときと同じで（アダプタのフィルタはどちらでも同じ
+  20 MHz を通します）、データ量は半分なので、スマホの負荷が減り USB 接続も安定します。以前は 40 MS/s で始め、
+  接続が 3 回不調になってから 20 MS/s に落としていました。
 
-- **Starts on the last channel.** Opening the app goes straight back to the channel last watched instead of
-  waiting on the start panel for a tap on Last used. The panel is a swipe in from the right edge away.
+- **前回のチャンネルで起動。** アプリを開くと、スタートパネルで「前回のチャンネル」をタップするのを待たずに、
+  最後に見ていたチャンネルに直接戻ります。パネルは右端からスワイプで開けます。
 
-- **Lower latency on phones.** The picture is drawn straight to the screen, and each part of it as soon as it
-  is received instead of once the whole frame has arrived. By the app's own readout on one phone, analog went
-  from 17 to 8 ms and HDZero from 21 to 10 ms; the top of the picture gains the most, the bottom nothing. A
-  seam can show across fast motion: Settings → Video → Low latency turns it off. Phones that cannot draw
-  straight to the screen show whole frames as before. On the Quest the picture is handed to the headset part
-  by part as well; how much sooner the headset shows it has not been measured.
+- **スマホでの遅延を短縮。** 映像を画面に直接描き、フレーム全体を待たずに受信した部分から順に表示します。ある
+  機種でのアプリの測定値では、アナログが 17 → 8 ms、HDZero が 21 → 10 ms になりました。映像の上ほど効果が大きく、
+  最下部は変わりません。速い動きで継ぎ目が見えることがあり、設定 → 映像 → 低遅延 でオフにできます。画面に直接
+  描けない機種では従来どおりフレーム全体を表示します。Quest でも映像を部分ごとにヘッドセットへ渡しますが、
+  どれだけ早く表示されるかは測っていません。
 
-- **Web version: the phone app in the browser.** HDZero (with its OSD, at 40 MS/s) as well as analog,
-  both antennas (Combine or Best), the NTSC colour filter, the channel panel and manual tune with
-  recent channels, Settings, the readout, warning stripes, stats, and the video view kept on an unplug (a
-  replug returns to the channel). It works offline once opened and can be installed as an app. Keys: `C`
-  channels, `S` stats, `F` full screen, `Esc` closes. Not yet tried on hardware: HDZero in the browser, and
-  how much CPU drawing 60 fps HDZero costs there.
+- **Web 版: ブラウザで動くスマホアプリ。** アナログに加えて HDZero（OSD 付き、40 MS/s）、2 本のアンテナ
+  （Combine または Best）、NTSC カラーフィルタ、チャンネルパネル、最近のチャンネル付きの手動選局、設定、
+  測定値表示、警告ストライプ、統計、アダプタを抜いても映像画面を保持（挿し直すとチャンネルに戻る）。一度開けば
+  オフラインでも動き、アプリとしてインストールできます。キー: `C` チャンネル、`S` 統計、`F` 全画面、`Esc` で
+  閉じる。実機で未確認: ブラウザでの HDZero と、そこで 60 fps の HDZero を描く CPU 負荷。
 
-- **Diversity: Combine or Best.** Settings → Video → Diversity is now a choice. Combine adds both antennas
-  together, as before. Best receives on the better antenna alone, for about the CPU of one antenna; the link
-  status marks the antenna that is receiving. "Off" (antenna A only) is gone: if you had Diversity off you now
-  get Best.
+- **ダイバーシティ: Combine か Best。** 設定 → 映像 → ダイバーシティ が選択式になりました。Combine は従来どおり
+  2 本のアンテナを合成します。Best は良い方のアンテナだけで受信し、CPU 負荷はアンテナ 1 本分程度です。リンク
+  状態に受信中のアンテナが示されます。「オフ」（アンテナ A のみ）はなくなり、オフにしていた場合は Best になります。
 
 ## v0.0.1 — 2026-11-30
 
-First release. Two APKs:
-- `kepyur-v0.0.1-android.apk` — Android phones
-- `kepyur-v0.0.1-quest.apk` — Meta Quest 3 / 3S
+最初のリリース。APK は 2 つ:
+- `kepyur-v0.0.1-android.apk` — Android スマホ用
+- `kepyur-v0.0.1-quest.apk` — Meta Quest 3 / 3S 用
 
-### New
-- **HDZero.** Kepyur now receives HDZero as well as analog. One scan finds both; the
-  HDZero OSD is drawn over the video, and the readout shows the VTX's temperature level.
-- **Meta Quest 3 / 3S.** An immersive build: the picture is fixed to your head, with
-  passthrough or black around it, and adjustable size and distance. The channel list and
-  settings open in a window (left palm-up pinch, or the left controller's menu button).
-- **Two antennas**, on by default, combined for a cleaner picture; signal per antenna on
-  the readout.
-- **Latency** measured and shown in the readout.
+### 新機能
+- **HDZero。** アナログに加えて HDZero を受信できるようになりました。1 回のスキャンで両方が見つかり、HDZero の
+  OSD を映像に重ねて表示し、測定値に VTX の温度レベルを表示します。
+- **Meta Quest 3 / 3S。** 没入型のビルド: 映像を頭に固定し、周りはパススルーか黒。サイズと距離を調整できます。
+  チャンネル一覧と設定はウィンドウで開きます（左手のひらを上にしてピンチ、または左コントローラのメニューボタン）。
+- **2 本のアンテナ**を既定でオンにし、合成してきれいな映像に。測定値にアンテナごとの信号を表示。
+- **遅延**を測って測定値に表示。
 
-### Changed
-- New phone interface: the channel panel is the start screen with your last-used
-  channels, a manual tune grid with recent channels, Settings (Video, Link status,
-  About with a USB test), the readout at any screen edge, warning stripes, and stats in
-  the top-left corner. Controls fade out; a second tap on the picture hides them.
-- After a signal loss the last frame stays on screen instead of static, so you can see
-  where the drone went down.
-- Back to the last channel after an unplug mid-flight.
-- A rescan drops a channel that has gone off the air.
-- Analog decoding about twice as fast (Quest 3S).
+### 変更
+- スマホの新しい画面: スタート画面は最近使ったチャンネル付きのチャンネルパネル、最近のチャンネル付きの手動選局
+  グリッド、設定（映像、リンク状態、USB テスト付きの「このアプリについて」）、画面のどの端にも置ける測定値表示、
+  警告ストライプ、左上の統計。操作ボタンは自動で消え、映像をもう一度タップするとすぐ隠れます。
+- 信号が途切れたあとは砂嵐ではなく最後のフレームを表示したままにするので、ドローンがどこで落ちたか分かります。
+- 飛行中にアダプタが抜けても、挿し直せば前回のチャンネルに戻ります。
+- 再スキャンで、電波が出なくなったチャンネルを一覧から外します。
+- アナログの復号が約 2 倍速に（Quest 3S）。
 
-### Known issues
-- Quest: the USB adapter's stream stops every one to four minutes; the app reopens it,
-  about 2.5 s without a new frame.
+### 既知の問題
+- Quest: USB アダプタのストリームが 1〜4 分ごとに止まります。アプリが開き直しますが、約 2.5 秒新しいフレームが
+  出ません。

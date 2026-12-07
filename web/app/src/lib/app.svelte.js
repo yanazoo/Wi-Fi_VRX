@@ -4,6 +4,7 @@ import { parseChannels } from './channels.js';
 import { scanSystems } from './panel.js';
 import { SignalTracker, AppState, Sheet, sheetFor } from './signal.js';
 import { HDZERO, ANALOG, DIV_BEST, DIV_COMBINE, hdzModeArg } from './kinds.js';
+import { t as tr } from './i18n.js';
 
 // T4U v3, T3U, T3U Plus, T3U Nano; Buffalo WI-U3-866DHP; Realtek's own 8812BU id
 export const ADAPTERS = [0x0115, 0x012d, 0x0138, 0x012e].map((productId) => ({ vendorId: 0x2357, productId }))
@@ -56,7 +57,7 @@ export function createApp({ radio, usb, prefs, now = () => performance.now() }) 
     app.logTick++;
   }
   radio.on('log', addLog);
-  radio.on('fatal', (msg) => fail('The receiver could not start', 'This browser could not run the receiver. Use a current Chrome or Edge.', msg));
+  radio.on('fatal', (msg) => fail(tr('The receiver could not start'), tr('This browser could not run the receiver. Use a current Chrome or Edge.'), msg));
   radio.on('status', (e) => (lastStatusAt = now()));
   radio.on('status', (e) => render({ ...e.st, sent: e.sent, skipped: e.skipped })); // + the bridge's frame counts (?debug)
   radio.on('osd', (e) => (app.osd = e));
@@ -96,7 +97,7 @@ export function createApp({ radio, usb, prefs, now = () => performance.now() }) 
   // A frozen picture that still looks healthy is the worst failure: no status for 1.5 s while running stops the view.
   setInterval(() => {
     if (app.state === AppState.RUNNING && now() - lastStatusAt > 1500)
-      fail('The receiver stopped', 'The receiver in this page stopped responding. Try again, or reload the page.',
+      fail(tr('The receiver stopped'), tr('The receiver in this page stopped responding. Try again, or reload the page.'),
         `no status for ${((now() - lastStatusAt) / 1000).toFixed(1)} s`);
   }, 500);
 
@@ -140,8 +141,8 @@ export function createApp({ radio, usb, prefs, now = () => performance.now() }) 
       if (!op.ok) {
         const access = /access|claim|busy|LIBUSB_ERROR|permission|denied/i.test(op.text);
         return access
-          ? fail('Could not open the adapter', 'Close other programs or tabs using it. On Windows, set up the driver first.', op.text, true)
-          : fail('The radio did not start', 'Unplug the adapter, plug it back in and try again.', op.text);
+          ? fail(tr('Could not open the adapter'), tr('Close other programs or tabs using it. On Windows, set up the driver first.'), op.text, true)
+          : fail(tr('The radio did not start'), tr('Unplug the adapter, plug it back in and try again.'), op.text);
       }
       if (op.text === 'USB 2') {
         app.usb2Plug = (await paired()).some(usb2Plug);
@@ -163,7 +164,7 @@ export function createApp({ radio, usb, prefs, now = () => performance.now() }) 
     } catch (e) {
       switching = false;
       if (stale()) return;
-      fail('Could not connect', 'Unplug the adapter, plug it back in and try again.', e?.message ?? String(e));
+      fail(tr('Could not connect'), tr('Unplug the adapter, plug it back in and try again.'), e?.message ?? String(e));
     }
   }
 
@@ -224,7 +225,7 @@ export function createApp({ radio, usb, prefs, now = () => performance.now() }) 
     app.panelHeld = sheet === Sheet.PANEL;
     if (app.panelHeld && !app.panelShown) app.panelShown = true;
     if (testRunning && m === 'idle' && t?.done) { testResults.push(JSON.stringify(t)); nextTest(); }
-    if (st.rx_state === 'error' && !app.unplugged) fail('The adapter stopped', 'Unplug the adapter, plug it back in and try again.', st.rx_error || 'rx error');
+    if (st.rx_state === 'error' && !app.unplugged) fail(tr('The adapter stopped'), tr('Unplug the adapter, plug it back in and try again.'), st.rx_error || 'rx error');
   }
 
   function remember(t) {

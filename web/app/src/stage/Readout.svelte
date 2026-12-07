@@ -1,4 +1,5 @@
 <script>
+  import { t } from '../lib/i18n.js';
   // Readout.kt: channel, antenna bars (the Best arrow), FPS, LAT and the HDZero VTX's TEMP drawn on the window:
   // a 128 px stack in a letterbox, or one 20 px line along the top or bottom edge.
   import { Placement } from '../lib/readout.js';
@@ -87,7 +88,7 @@
   });
 </script>
 
-<canvas bind:this={canvas} class={p} aria-label="Link status: {v.channel}, FPS {v.fps}, latency {v.lat}"></canvas>
+<canvas bind:this={canvas} class={p} aria-label={t('Link status: {c}, FPS {f}, latency {l}', { c: v.channel, f: v.fps, l: v.lat })}></canvas>
 
 <style>
   canvas { position: absolute; pointer-events: none; }

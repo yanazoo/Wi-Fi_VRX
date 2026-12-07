@@ -1,4 +1,5 @@
 <script>
+  import { t } from '../lib/i18n.js';
   // VideoChrome.kt: the status pill (top centre of the picture) and the stutter border with its tab.
   import { toneVar } from '../lib/tone.js';
   let { pill, stutterMs, lineAbove = false } = $props();
@@ -7,7 +8,7 @@
 
 {#if stutterMs > 0}
   <div class="border"></div>
-  <div class="tab" style:top="{gap}px">STUTTER · frame held {stutterMs} ms</div>
+  <div class="tab" style:top="{gap}px">{t('STUTTER · frame held {ms} ms', { ms: stutterMs })}</div>
 {/if}
 {#if pill}
   <div class="pill" style:top="{8 + gap}px" style:--c={toneVar(pill.tone)} role="status">
