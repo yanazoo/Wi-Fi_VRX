@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "datalink.h"
+#include "mode.h"
 #include "resample.h"
 
 namespace hdz {
@@ -58,11 +59,12 @@ class FrontEnd {
   // channel estimate averages, centred on the symbol it equalizes. antennas: 1, or 2 for the adapter's two paths
   // combined carrier by carrier (every push then takes the second antenna's samples too, as AntennaPrep leaves
   // them: same count, lined up with the first's).
-  explicit FrontEnd(double offset_hz = -1.98e6, int avg_cycles = 8, int antennas = 1);
+  // mode: the VTX's video mode (mode.h): its sample rate, frame rhythm and picture size.
+  explicit FrontEnd(double offset_hz = -1.98e6, int avg_cycles = 8, int antennas = 1, ModeId mode = ModeId::P720_60);
   // on_frame gets one byte per cell (thumb.stream_bits, XOR pattern applied), only for frames whose preamble and
   // whole picture were received while locked.
   void push(const int16_t *iq, size_t pairs, const FrameFn &on_frame, const int16_t *iq_b = nullptr);
-  // The same after the resampler: 27 MS/s samples with the carrier at 0 Hz, as Resampler::process writes them (so
+  // The same after the resampler: the mode's rate (27 or 17 MS/s) with the carrier at 0 Hz, as Resampler::process writes them (so
   // the resampler can run on another thread). A front end fed only this way never uses its own resampler.
   void push_resampled(const std::complex<float> *y, size_t n, const FrameFn &on_frame, const std::complex<float> *y_b = nullptr);
   // push_resampled's two halves, for two threads: push_sync does everything up to the channel window and appends
@@ -72,6 +74,7 @@ class FrontEnd {
   // A front end fed by push_sync is only ever fed that way; status() belongs to push_sync's thread.
   void push_sync(const std::complex<float> *y, size_t n, std::vector<EqIn> &out, const std::complex<float> *y_b = nullptr);
   int antennas() const { return ants_; }
+  const Mode &mode() const { return mode_; }
   // Low latency: a frame's rows go to on_frame every `rows` of them (8 lines each), with the symbol that completes
   // them, and what is left with its last; 0 (the default): the whole frame then. The equalizer's side.
   void set_strips(int rows) { strip_rows_ = rows; }
@@ -100,18 +103,22 @@ class FrontEnd {
   void eq_event(EqIn::Kind k);  // sync side: a lock or an unlock, to the equalizer in order with the symbols
   void eq_apply(EqIn::Kind k);
   void unlock();
+  void begin_frame(uint64_t start);  // the equalizer's side: a frame from its header at `start` (the 540p modes)
+  int finish_frame();                // ... and its end: the rows to give out (all of them), or 0 if it is no picture
 
-  static constexpr uint64_t RING = 1 << 19;  // 27 MS/s samples kept: 19 ms, more than the 200 symbols acquire reads
+  static constexpr uint64_t RING = 1 << 19;  // samples kept: 19 ms at 27 MS/s, more than the 200 symbols acquire reads
   static constexpr int BACK = 8;             // the FFT window starts this many samples inside the prefix
   static constexpr uint64_t NO_FRAME = 12800;  // symbols (0.5 s, 30 frames) locked without a picture: unlock
 
+  const Mode &mode_;
+  const double fs_, sp_;         // the OFDM's sample rate and carrier spacing (mode_.fs, fs_ / N)
   const double offset_hz_;
   const int avg_;                // symbols in the channel window (4 x avg_cycles)
   const int ants_;               // antennas: per-antenna state below is [antenna]
   const int look_;               // symbols between one's band and its equalizing: those after it in the window
   Resampler rs_, rs_b_;
   std::vector<cf> rs_out_, rs_out_b_, ring_[2];
-  uint64_t ny_ = 0;              // 27 MS/s samples received
+  uint64_t ny_ = 0;              // samples received (after the resampler)
   uint64_t acq_from_ = 0;        // where the next acquisition attempt reads from
 
   // tracking
@@ -178,6 +185,12 @@ class FrontEnd {
   } gain_[2];
   std::vector<uint8_t> cells_;
   size_t n_cells_ = 0;
+  // the 540p modes (mode_.rhythm7 false): a frame's cells but those of its symbol mode_.frame, which are its own only
+  // when the next header comes a symbol later; the frame waits for that header (or a few symbols more) to end
+  size_t cells_short_ = 0;
+  bool ending_ = false;
+  bool begin_after_ = false;     // a header ended the frame before: its own starts once that one is given out
+  uint64_t begin_at_ = 0;
   int strip_rows_ = 0;  // set_strips
   int row_out_ = 0;     // rows of the frame in progress already given out
   DataLink dl_;

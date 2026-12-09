@@ -19,6 +19,45 @@ samples ─▶ front end (dsp/frontend) ─▶ picture stream, 1 byte per cell �
 (adapter + threads) around it, `jni/` the Android app's native side (app: `android/`, design
 `docs/superpowers/specs/2026-11-20-android-app-design.md`); `tools/` holds the desktop programs; `tests/` the checks.
 
+## Replaying a single Nano 90 picture
+
+`hdz_replay --picture 540p90 frame.cells > frame.rgbx` decodes one demodulated picture in sending order
+(one byte per cell, low four bits). Select a layout explicitly. These were observed on a Nano 90 with a Race V3.
+
+| Mode | RGBX size | Cells per 16 × 8 unit (Y, Y, Cb, Cr) |
+|---|---|---|
+| `720p60` | 960 × 720 | 20, 20, 8, 8 |
+| `540p90` | 720 × 540 | 23, 23, 10, 10 |
+| `540p60` | 720 × 540 | 22, 22, 9, 9 |
+
+Supply the cells of a single frame without headers or inter-frame padding. Missing cells decode as zeros.
+Only the first four lines of the last block row are visible at 540p. The fixed-size `--from-bits` dumps still
+use the original 62-cell 720p layout.
+
+## Live video modes
+
+The front end and the radio decode these live (`dsp/mode.h`, `hdz::ModeId`):
+
+| Mode | Picture | Cells per unit | Units × rows | Sample rate | Symbols per frame | VTX format byte |
+|---|---|---|---|---|---|---|
+| `720p60` | 960 × 720 | 62 (22, 22, 9, 9) | 60 × 90 | 27 MS/s | 426, every 7th 427 | `0x99` |
+| `720p60-n90` | 960 × 720 | 56 (20, 20, 8, 8) | 60 × 90 | 27 MS/s | 426, every 7th 427 | `0x55` |
+| `540p90` | 720 × 536 | 66 (23, 23, 10, 10) | 45 × 67 | 27 MS/s | 284 or 285 | `0xEE` (`0x44`: crop) |
+| `540p60` | 720 × 536 | 62 (22, 22, 9, 9) | 45 × 67 | 17 MS/s | 268 or 269 | `0x33` |
+
+The 540p frames are as long as the frame period allows (27 MS/s ÷ 1056 ÷ 90 = 284.1 symbols, 17 MS/s ÷ 1056
+÷ 60 = 268.3), so a frame ends at the next header; its symbol 284 (268) is its own picture when that header
+comes a symbol later (gilankpam/kepyur#10). 536 lines: the camera's input height (hdzero-vtx `hardware.c`).
+
+The radio (`Radio::set_hdz_mode`, the web version's `hdzmode` command, Settings → Video → HDZero mode) decodes
+one of these, or by default (auto) starts at 720p60, switches to the mode the VTX's status packet names (its
+first byte, `msp_displayport.c`'s format), and while nothing locks tries 27 and 17 MS/s in turn. A mode change
+rebuilds the resampler and front end at the new rate.
+
+`kp_hdz_modes_test` makes an HDZero-like signal in each mode (pilots, header, markers, frames of each length)
+and checks that every frame's cells come out whole, in strips too, and the 17 MS/s resampler. Layouts and
+rates come from gilankpam/kepyur#9 and #10 (fumimatsu, fehimtahiri); not yet checked on air against a Nano 90.
+
 ## Build and test
 
 ```

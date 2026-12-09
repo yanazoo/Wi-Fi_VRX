@@ -5,8 +5,12 @@
 > **This repository is a fork of [Kepyur](https://github.com/gilankpam/kepyur) by gilankpam** (GPL-2.0), not the
 > original project. What this fork changes:
 >
-> - The **TP-Link Archer T3U Nano** (`2357:012e`) is recognised (untested; its plug is USB 2.0, so it most likely
->   can't show video: see the adapter table below).
+> - The **TP-Link Archer T3U Nano** (`2357:012e`) is recognised, but its plug is USB 2.0, so it can't show
+>   video (checked with the web version on Windows; see the adapter table below).
+> - The **Buffalo WI-U3-866DHP** (`0411:03d0`) is added experimentally: the T4U v3's RTL8812BU on USB 3.0 (untested).
+> - **HDZero Nano 90 540p90 / 540p60** are decoded live (not yet tested on air).
+> - **The app speaks Japanese** (web, Android, Quest) where the device or browser language is Japanese.
+> - **A portable exe of the web version:** no install and no internet, just double-click it (see "Portable" below).
 >
 > The full list is in the [changelog](CHANGELOG.md). Releases, the web version and issues below are this fork's; for
 > the original project see [gilankpam/kepyur](https://github.com/gilankpam/kepyur).
@@ -24,7 +28,8 @@ eye on your own quad, with no goggles and no receiver module.
 ## What it does
 
 - **Analog and HDZero in one app.** One scan finds both: analog across the 5.8 GHz bands (NTSC and PAL, in
-  colour) and HDZero on R1–R8 (960 × 720, with the pilot's OSD drawn over the picture).
+  colour) and HDZero on R1–R8 (960 × 720, with the pilot's OSD drawn over the picture). The Nano 90's 540p90 and 540p60
+  (720 × 536) are supported experimentally (Settings → Video → HDZero mode; Auto, the default, follows the VTX).
 - **Meta Quest 3 / 3S.** An immersive mode with the picture fixed in front of you like goggles, over black or
   your room (passthrough). Adjust the picture size and distance to taste.
 - **Two antennas.** The adapter's two antennas are combined for a cleaner picture that holds through fades
@@ -51,7 +56,8 @@ eye on your own quad, with no goggles and no receiver module.
 | TP-Link Archer T4U v3 | `2357:0115` | Tested |
 | TP-Link Archer T3U | `2357:012d` | Tested |
 | TP-Link Archer T3U Plus | `2357:0138` | Tested |
-| TP-Link Archer T3U Nano | `2357:012e` | Recognised, untested: same chip, but its plug is USB 2.0, so it most likely can't show video (the app says so) |
+| TP-Link Archer T3U Nano | `2357:012e` | Recognised, no video: same chip, but its plug is USB 2.0, so the app says "This adapter is USB 2 only" (checked with the web version on Windows) |
+| Buffalo WI-U3-866DHP | `0411:03d0` | Experimental, untested: the T4U v3's RTL8812BU (per Linux rtw88's id list) on USB 3.0, so video should work. On Windows switch it to WinUSB with Zadig |
 | Other RTL8812BU adapters with Realtek's own ID | `0bda:b812` | Should work, untested |
 
 Have another USB 3 adapter that [devourer](https://github.com/OpenIPC/devourer) supports? It can be supported
@@ -90,6 +96,20 @@ Settings and the readout.
   and use Copy report).
 - **Linux:** keep the `rtw88_8822bu` driver off the adapter and give your user access to it (a udev rule).
 - **macOS:** nothing to set up.
+
+### Portable (no install, offline)
+
+Download `kepyur-portable.exe` (Windows; `kepyur-portable-arm64.exe` for Windows on ARM) from
+[portable-latest](https://github.com/yanazoo/Wi-Fi_VRX/releases/tag/portable-latest) and double-click it: nothing to install, no internet needed, and it runs from a USB stick.
+
+- The whole web version is inside it. It serves it on this computer only (`127.0.0.1:47851`) and opens it in an
+  Edge (built into Windows 10 / 11) or Chrome app window; closing that window ends the program.
+- Settings and the adapter permission are kept in a `kepyur-data` folder beside the exe (or in your local app
+  data where that folder cannot be written).
+- The Windows driver step above (WinUSB with Zadig) is still needed once.
+- The exe is unsigned: SmartScreen may say "Windows protected your PC" the first time (More info → Run anyway).
+- Also for Linux (`kepyur-portable-linux`) and macOS on Apple silicon (`kepyur-portable-macos`).
+- GitHub Actions rebuilds it on every push to main.
 
 ## Known issues
 

@@ -1,0 +1,4 @@
+# the built site, copied in before `go build` (scripts/build-portable.sh)
+/site/
+*.exe
+/kepyur-portable

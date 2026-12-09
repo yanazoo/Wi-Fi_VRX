@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <complex>
+#include <numeric>
 
 #include "vec.h"
 
@@ -53,10 +54,16 @@ void ramp(float *__restrict cr, float *__restrict ci, int n, double a, double b)
 // the equalizer takes that out with the channel (signal and noise droop alike), and it buys 24 taps for 40.
 // (32 taps at 13.15 MHz, beta 5.1 gave 55 dB and -0.5 dB: a third more work in the two fullest threads of a Quest
 // with two antennas, for 9 dB on what is noise unless another transmitter sits 15 to 20 MHz away.)
-Resampler::Resampler(double offset_hz)
-    : h_(size_t(UP) * TAPS), re_(TAPS - 1 + BLOCK), im_(TAPS - 1 + BLOCK), osc_r_(BLOCK), osc_i_(BLOCK), cycles_per_sample_(-offset_hz / 40e6) {
+// The narrow band (17 MS/s): the same filter scaled to the rate, cutoff 8.1 MHz.
+Resampler::Resampler(double offset_hz, double out_fs)
+    : re_(TAPS - 1 + BLOCK), im_(TAPS - 1 + BLOCK), osc_r_(BLOCK), osc_i_(BLOCK), cycles_per_sample_(-offset_hz / 40e6) {
+  const int a = int(std::lround(out_fs / 1e6)), g = std::gcd(a, 40);
+  up_ = a / g, down_ = 40 / g;
+  const int UP = up_;
+  t_ = int64_t(UP) * (TAPS - 1);
+  h_.resize(size_t(UP) * TAPS);
   const int len = UP * TAPS;
-  const double fs = 40e6 * UP, fc = 12.9e6 / fs, beta = 4.0, mid = (len - 1) / 2.0;
+  const double fs = 40e6 * UP, fc = 12.9e6 * (out_fs / 27e6) / fs, beta = 4.0, mid = (len - 1) / 2.0;
   std::vector<double> p(len);
   double sum = 0;
   for (int j = 0; j < len; j++) {
@@ -71,6 +78,7 @@ Resampler::Resampler(double offset_hz)
 }
 
 size_t Resampler::process(const int16_t *iq, size_t pairs, std::complex<float> *out) {
+  const int UP = up_, DOWN = down_;
   size_t n_out = 0;
   while (pairs) {
     // mix up to the next multiple of BLOCK (absolute), so any chunking of the input gives the same numbers

@@ -15,6 +15,7 @@
   import { AppState } from './lib/signal.js';
   import { fakeWorker, fakeUsb, fakeScenario } from './lib/fakeworker.js';
   import { startupMode } from './lib/startup.js';
+  import { t } from './lib/i18n.js';
 
   const q = new URLSearchParams(location.search);
   const FAKE = q.has('fake');
@@ -95,7 +96,7 @@
 {#if running && !app.panelShown}
   <Controls bind:this={controls} {app} ontune={() => { controls?.hide(); app.panelShown = true; }} onsettings={() => (settings = true)} />
 {/if}
-<button class="fs" class:idle title={fs ? 'Exit full screen (F)' : 'Full screen (F)'} aria-label="Full screen" onclick={toggleFullscreen}>
+<button class="fs" class:idle title={fs ? t('Exit full screen (F)') : t('Full screen (F)')} aria-label={t('Full screen')} onclick={toggleFullscreen}>
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
     <path d={fs ? 'M5.5 1.5v4h-4M14.5 5.5h-4v-4M10.5 14.5v-4h4M1.5 10.5h4v4' : 'M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4'} />
   </svg>

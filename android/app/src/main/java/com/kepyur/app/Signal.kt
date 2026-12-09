@@ -56,7 +56,7 @@ class SignalTracker {
             // HDZero in Best reads the receiving antenna alone: the other's figure is an estimate from the levels
             val est = if (w?.kind == Native.HDZERO && s.antActive != null && s.antActive != i) "~" else ""
             when {
-                lost || unplugged -> AntennaRow(letter, "lost", 0f, Tone.CRITICAL)
+                lost || unplugged -> AntennaRow(letter, tr("lost"), 0f, Tone.CRITICAL)
                 !locked && !searching -> AntennaRow(letter, "—", 0f, Tone.MUTED)
                 db.isNaN() -> AntennaRow(letter, "—", 0f, Tone.CAUTION)  // a dead antenna on a live link is a warning
                 // HDZero's front end reports 0 while unlocked: no reading
@@ -93,13 +93,13 @@ class SignalTracker {
 
         val ch = w?.let { channelLabel(it.name, it.mhz) } ?: ""
         val pill = when {
-            unplugged -> Pill("Adapter unplugged", "plug it back in", Tone.CRITICAL)
-            s.mode == "scan" -> Pill("Scanning…", "step ${s.scanStep} of ${s.scanSteps}", Tone.TEXT)
-            usbBad -> Pill("USB link unstable", "", Tone.CRITICAL)
-            tuning -> Pill("Tuning", ch, Tone.TEXT)
-            searching -> Pill("Searching", ch, Tone.CAUTION)
-            lost -> Pill("Signal lost", "picture returns by itself", Tone.CRITICAL)
-            s.mode == "idle" && s.pilots.isEmpty() -> Pill("No signal", "", Tone.TEXT)
+            unplugged -> Pill(tr("Adapter unplugged"), tr("plug it back in"), Tone.CRITICAL)
+            s.mode == "scan" -> Pill(tr("Scanning…"), tr("step {a} of {b}", "a" to s.scanStep, "b" to s.scanSteps), Tone.TEXT)
+            usbBad -> Pill(tr("USB link unstable"), "", Tone.CRITICAL)
+            tuning -> Pill(tr("Tuning"), ch, Tone.TEXT)
+            searching -> Pill(tr("Searching"), ch, Tone.CAUTION)
+            lost -> Pill(tr("Signal lost"), tr("picture returns by itself"), Tone.CRITICAL)
+            s.mode == "idle" && s.pilots.isEmpty() -> Pill(tr("No signal"), "", Tone.TEXT)
             else -> null
         }
         return VideoState(ch, antennas,

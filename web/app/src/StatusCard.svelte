@@ -5,6 +5,7 @@
   import Button from './widgets/Button.svelte';
   import { AppState, Tone } from './lib/signal.js';
   import { toneVar } from './lib/tone.js';
+  import { t } from './lib/i18n.js';
   let { app, mode = 'run', onguide } = $props();
   // the first visit's set-up should take seconds; past 20 s the browser will not do it (a private window, blocked storage)
   let slow = $state(false);
@@ -18,33 +19,33 @@
       setTimeout(() => (copied = false), 1500);
     } catch {}
   }
-  const tryAgain = { label: 'Try again', icon: 'refresh', primary: true, onclick: () => app.retry() };
+  const tryAgain = { label: t('Try again'), icon: 'refresh', primary: true, onclick: () => app.retry() };
 
   const card = $derived.by(() => {
-    if (mode === 'no-usb') return { icon: 'warning', tone: Tone.CAUTION, title: 'Use Chrome or Edge',
-      body: 'kepyur needs Chrome or Edge on a computer: this browser cannot reach USB devices (WebUSB).', buttons: [] };
-    if (mode === 'unsupported' || (mode === 'prepare' && slow)) return { icon: 'warning', tone: Tone.CAUTION, title: 'kepyur could not set itself up',
-      body: 'This browser would not let kepyur install its offline copy, which the receiver needs. Use a normal (not private) Chrome or Edge window with site data allowed, then reload.',
-      buttons: [{ label: 'Reload', icon: 'refresh', primary: true, onclick: () => location.reload() }] };
-    if (mode === 'prepare') return { icon: 'pulse', tone: Tone.ACCENT, ring: true, title: 'Getting kepyur ready…',
-      body: 'The first visit saves kepyur on this computer, so it also works offline. This takes a few seconds.', buttons: [] };
+    if (mode === 'no-usb') return { icon: 'warning', tone: Tone.CAUTION, title: t('Use Chrome or Edge'),
+      body: t('kepyur needs Chrome or Edge on a computer: this browser cannot reach USB devices (WebUSB).'), buttons: [] };
+    if (mode === 'unsupported' || (mode === 'prepare' && slow)) return { icon: 'warning', tone: Tone.CAUTION, title: t('kepyur could not set itself up'),
+      body: t('This browser would not let kepyur install its offline copy, which the receiver needs. Use a normal (not private) Chrome or Edge window with site data allowed, then reload.'),
+      buttons: [{ label: t('Reload'), icon: 'refresh', primary: true, onclick: () => location.reload() }] };
+    if (mode === 'prepare') return { icon: 'pulse', tone: Tone.ACCENT, ring: true, title: t('Getting kepyur ready…'),
+      body: t('The first visit saves kepyur on this computer, so it also works offline. This takes a few seconds.'), buttons: [] };
     switch (app.state) {
-      case AppState.SWITCHING: return { icon: 'usb', tone: Tone.ACCENT, ring: true, title: 'Switching the adapter to USB 3…',
-        body: 'The adapter disconnects and reconnects once. Leave it plugged in.', buttons: [] };
-      case AppState.OPENING: return { icon: 'pulse', tone: Tone.ACCENT, ring: true, title: 'Starting the radio…',
-        body: 'Setting the adapter up as a 5.8 GHz video receiver.', buttons: [] };
-      case AppState.USB2: return app.usb2Plug ? { icon: 'warning', tone: Tone.CAUTION, title: 'This adapter is USB 2 only',
-        body: 'The Archer T3U Nano has a USB 2.0 plug, and video needs USB 3: it can\'t show video here. Use an Archer T4U v3, T3U or T3U Plus.',
-        buttons: [tryAgain] } : { icon: 'warning', tone: Tone.CAUTION, title: 'The adapter is running at USB 2',
-        body: 'Video needs USB 3. Plug the adapter into a USB 3 port (usually blue), not a hub or a USB 2 port, and replug it.',
+      case AppState.SWITCHING: return { icon: 'usb', tone: Tone.ACCENT, ring: true, title: t('Switching the adapter to USB 3…'),
+        body: t('The adapter disconnects and reconnects once. Leave it plugged in.'), buttons: [] };
+      case AppState.OPENING: return { icon: 'pulse', tone: Tone.ACCENT, ring: true, title: t('Starting the radio…'),
+        body: t('Setting the adapter up as a 5.8 GHz video receiver.'), buttons: [] };
+      case AppState.USB2: return app.usb2Plug ? { icon: 'warning', tone: Tone.CAUTION, title: t('This adapter is USB 2 only'),
+        body: t('The Archer T3U Nano has a USB 2.0 plug, and video needs USB 3: it can\'t show video here. Use an Archer T4U v3, T3U or T3U Plus.'),
+        buttons: [tryAgain] } : { icon: 'warning', tone: Tone.CAUTION, title: t('The adapter is running at USB 2'),
+        body: t('Video needs USB 3. Plug the adapter into a USB 3 port (usually blue), not a hub or a USB 2 port, and replug it.'),
         buttons: [tryAgain] };
       case AppState.ERROR: return { icon: 'warning', tone: Tone.CRITICAL, title: app.errorTitle, body: app.errorBody, detail: app.errorDetail,
-        buttons: [tryAgain, { label: copied ? 'Copied' : 'Copy details', onclick: copy },
-          ...(app.driverHint ? [{ label: 'Set up the driver (Windows)', onclick: onguide }] : [])] };
-      default: return { icon: 'usb', tone: Tone.TEXT, title: 'Plug in the adapter',
-        body: 'Plug your TP-Link Archer T4U v3, T3U or T3U Plus into a USB 3 port, then click Connect.',
-        buttons: [{ label: 'Connect', icon: 'usb', primary: true, onclick: () => app.connect(true) },
-          { label: 'First time on Windows?', onclick: onguide }] };
+        buttons: [tryAgain, { label: copied ? t('Copied') : t('Copy details'), onclick: copy },
+          ...(app.driverHint ? [{ label: t('Set up the driver (Windows)'), onclick: onguide }] : [])] };
+      default: return { icon: 'usb', tone: Tone.TEXT, title: t('Plug in the adapter'),
+        body: t('Plug your TP-Link Archer T4U v3, T3U or T3U Plus into a USB 3 port, then click Connect.'),
+        buttons: [{ label: t('Connect'), icon: 'usb', primary: true, onclick: () => app.connect(true) },
+          { label: t('First time on Windows?'), onclick: onguide }] };
     }
   });
 </script>

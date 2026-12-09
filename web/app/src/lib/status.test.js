@@ -46,3 +46,9 @@ test('parse_accepts_an_object', () => {
   // the page gets status already parsed from the worker's event
   expect(parseStatus({ mode: 'scan', scan_step: 3, scan_steps: 9 }).scanStep).toBe(3);
 });
+
+test('parse_hdz_mode', () => {
+  const s = parseStatus('{"mode":"watch","hdz_mode":"540p60","hdz_auto":true}');
+  expect([s.hdzMode, s.hdzAuto]).toEqual(['540p60', true]);
+  expect(parseStatus('{"mode":"idle"}').hdzMode).toBeNull();
+});

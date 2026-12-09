@@ -128,12 +128,12 @@ class Toggle(ctx: Context, private val label: String, private val onChange: (Boo
 
 class SignalBars(ctx: Context) : View(ctx) {
     var level = 0
-        set(v) { field = v.coerceIn(0, 4); contentDescription = words[field] + ", $field of 4 bars"; invalidate() }
+        set(v) { field = v.coerceIn(0, 4); contentDescription = tr("{w}, {l} of 4 bars", "w" to words[field], "l" to field); invalidate() }
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val hs = floatArrayOf(8f, 12f, 16f, 20f)
-    private val words = listOf("No signal", "Weak signal", "Fair signal", "Good signal", "Strong signal")
+    private val words = listOf("No signal", "Weak signal", "Fair signal", "Good signal", "Strong signal").map { tr(it) }
 
-    init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES; contentDescription = words[0] + ", 0 of 4 bars" }
+    init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES; contentDescription = tr("{w}, {l} of 4 bars", "w" to words[0], "l" to 0) }
 
     override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(context.dpi(5f * 4 + 3f * 3), context.dpi(20f))
 

@@ -3,6 +3,7 @@
 import { Tone } from './tone.js';
 import { HDZERO } from './kinds.js';
 import { channelLabel } from './channels.js';
+import { t } from './i18n.js';
 
 export { Tone };
 
@@ -56,7 +57,7 @@ export class SignalTracker {
       // HDZero in Best reads the receiving antenna alone: the other's figure is an estimate from the levels
       const est = hdz && s.antActive != null && s.antActive !== i ? '~' : '';
       let r;
-      if (lost || unplugged) r = row(letter, 'lost', 0, Tone.CRITICAL);
+      if (lost || unplugged) r = row(letter, t('lost'), 0, Tone.CRITICAL);
       else if (!locked && !searching) r = row(letter, '—', 0, Tone.MUTED);
       else if (Number.isNaN(db)) r = row(letter, '—', 0, Tone.CAUTION); // a dead antenna on a live link is a warning
       else if (hdz && !locked && db <= 0) r = row(letter, '—', 0, Tone.CAUTION); // HDZero's front end reports 0 while unlocked
@@ -92,13 +93,13 @@ export class SignalTracker {
 
     const ch = w ? channelLabel(w.name, w.mhz) : '';
     const pill =
-      unplugged ? { title: 'Adapter unplugged', detail: 'plug it back in', tone: Tone.CRITICAL }
-        : s.mode === 'scan' ? { title: 'Scanning…', detail: `step ${s.scanStep} of ${s.scanSteps}`, tone: Tone.TEXT }
-          : usbBad ? { title: 'USB link unstable', detail: '', tone: Tone.CRITICAL }
-            : tuning ? { title: 'Tuning', detail: ch, tone: Tone.TEXT }
-              : searching ? { title: 'Searching', detail: ch, tone: Tone.CAUTION }
-                : lost ? { title: 'Signal lost', detail: 'picture returns by itself', tone: Tone.CRITICAL }
-                  : s.mode === 'idle' && s.pilots.length === 0 ? { title: 'No signal', detail: '', tone: Tone.TEXT }
+      unplugged ? { title: t('Adapter unplugged'), detail: t('plug it back in'), tone: Tone.CRITICAL }
+        : s.mode === 'scan' ? { title: t('Scanning…'), detail: t('step {a} of {b}', { a: s.scanStep, b: s.scanSteps }), tone: Tone.TEXT }
+          : usbBad ? { title: t('USB link unstable'), detail: '', tone: Tone.CRITICAL }
+            : tuning ? { title: t('Tuning'), detail: ch, tone: Tone.TEXT }
+              : searching ? { title: t('Searching'), detail: ch, tone: Tone.CAUTION }
+                : lost ? { title: t('Signal lost'), detail: t('picture returns by itself'), tone: Tone.CRITICAL }
+                  : s.mode === 'idle' && s.pilots.length === 0 ? { title: t('No signal'), detail: '', tone: Tone.TEXT }
                     : null;
     return {
       channel: ch, antennas,

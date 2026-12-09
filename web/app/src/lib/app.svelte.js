@@ -3,11 +3,12 @@ import { parseStatus } from './status.js';
 import { parseChannels } from './channels.js';
 import { scanSystems } from './panel.js';
 import { SignalTracker, AppState, Sheet, sheetFor } from './signal.js';
-import { HDZERO, ANALOG, DIV_BEST, DIV_COMBINE } from './kinds.js';
+import { HDZERO, ANALOG, DIV_BEST, DIV_COMBINE, hdzModeArg } from './kinds.js';
+import { t as tr } from './i18n.js';
 
-// T4U v3, T3U, T3U Plus, T3U Nano; Realtek's own 8812BU id
+// T4U v3, T3U, T3U Plus, T3U Nano; Buffalo WI-U3-866DHP; Realtek's own 8812BU id
 export const ADAPTERS = [0x0115, 0x012d, 0x0138, 0x012e].map((productId) => ({ vendorId: 0x2357, productId }))
-  .concat({ vendorId: 0x0bda, productId: 0xb812 });
+  .concat({ vendorId: 0x0411, productId: 0x03d0 }, { vendorId: 0x0bda, productId: 0xb812 });
 export const ours = (d) => ADAPTERS.some((a) => a.vendorId === d.vendorId && a.productId === d.productId);
 // the T3U Nano: the same 8812BU behind a USB 2.0 plug, so no cable or port brings it up at USB 3
 export const usb2Plug = (d) => d.vendorId === 0x2357 && d.productId === 0x012e;
@@ -39,7 +40,7 @@ export function createApp({ radio, usb, prefs, now = () => performance.now() }) 
     channels: [],
     testLine: null, statsOn: false, logTick: 0,
     needsPick: false, // replugged, but the browser no longer lists it: Connect (a click) picks it again
-    settings: { comb: prefs.comb, diversity: prefs.diversity, readout: prefs.readout, readoutPos: prefs.readoutPos },
+    settings: { comb: prefs.comb, diversity: prefs.diversity, hdzMode: prefs.hdzMode, readout: prefs.readout, readoutPos: prefs.readoutPos },
     recent: prefs.recent, last: prefs.last,
     letterbox: 0, placement: null, // set by the video stage
     painted: null, // {n, ms}: frames the worker drew in the last second, and their mean age when drawn (?debug)
@@ -56,7 +57,7 @@ export function createApp({ radio, usb, prefs, now = () => performance.now() }) 
     app.logTick++;
   }
   radio.on('log', addLog);
-  radio.on('fatal', (msg) => fail('The receiver could not start', 'This browser could not run the receiver. Use a current Chrome or Edge.', msg));
+  radio.on('fatal', (msg) => fail(tr('The receiver could not start'), tr('This browser could not run the receiver. Use a current Chrome or Edge.'), msg));
   radio.on('status', (e) => (lastStatusAt = now()));
   radio.on('status', (e) => render({ ...e.st, sent: e.sent, skipped: e.skipped })); // + the bridge's frame counts (?debug)
   radio.on('osd', (e) => (app.osd = e));
@@ -96,7 +97,7 @@ export function createApp({ radio, usb, prefs, now = () => performance.now() }) 
   // A frozen picture that still looks healthy is the worst failure: no status for 1.5 s while running stops the view.
   setInterval(() => {
     if (app.state === AppState.RUNNING && now() - lastStatusAt > 1500)
-      fail('The receiver stopped', 'The receiver in this page stopped responding. Try again, or reload the page.',
+      fail(tr('The receiver stopped'), tr('The receiver in this page stopped responding. Try again, or reload the page.'),
         `no status for ${((now() - lastStatusAt) / 1000).toFixed(1)} s`);
   }, 500);
 
@@ -140,8 +141,8 @@ export function createApp({ radio, usb, prefs, now = () => performance.now() }) 
       if (!op.ok) {
         const access = /access|claim|busy|LIBUSB_ERROR|permission|denied/i.test(op.text);
         return access
-          ? fail('Could not open the adapter', 'Close other programs or tabs using it. On Windows, set up the driver first.', op.text, true)
-          : fail('The radio did not start', 'Unplug the adapter, plug it back in and try again.', op.text);
+          ? fail(tr('Could not open the adapter'), tr('Close other programs or tabs using it. On Windows, set up the driver first.'), op.text, true)
+          : fail(tr('The radio did not start'), tr('Unplug the adapter, plug it back in and try again.'), op.text);
       }
       if (op.text === 'USB 2') {
         app.usb2Plug = (await paired()).some(usb2Plug);
@@ -150,6 +151,7 @@ export function createApp({ radio, usb, prefs, now = () => performance.now() }) 
       }
       await cmd(`diversity ${prefs.diversity === 'best' ? DIV_BEST : DIV_COMBINE}`);
       await cmd(`comb ${prefs.comb ? 1 : 0}`);
+      await cmd(`hdzmode ${hdzModeArg(prefs.hdzMode)}`);
       if (stale()) return;
       const ch = await cmd('channels');
       if (stale()) return;
@@ -162,7 +164,7 @@ export function createApp({ radio, usb, prefs, now = () => performance.now() }) 
     } catch (e) {
       switching = false;
       if (stale()) return;
-      fail('Could not connect', 'Unplug the adapter, plug it back in and try again.', e?.message ?? String(e));
+      fail(tr('Could not connect'), tr('Unplug the adapter, plug it back in and try again.'), e?.message ?? String(e));
     }
   }
 
@@ -223,7 +225,7 @@ export function createApp({ radio, usb, prefs, now = () => performance.now() }) 
     app.panelHeld = sheet === Sheet.PANEL;
     if (app.panelHeld && !app.panelShown) app.panelShown = true;
     if (testRunning && m === 'idle' && t?.done) { testResults.push(JSON.stringify(t)); nextTest(); }
-    if (st.rx_state === 'error' && !app.unplugged) fail('The adapter stopped', 'Unplug the adapter, plug it back in and try again.', st.rx_error || 'rx error');
+    if (st.rx_state === 'error' && !app.unplugged) fail(tr('The adapter stopped'), tr('Unplug the adapter, plug it back in and try again.'), st.rx_error || 'rx error');
   }
 
   function remember(t) {
@@ -263,6 +265,7 @@ export function createApp({ radio, usb, prefs, now = () => performance.now() }) 
   async function setPref(key, v) {
     prefs[key] = v;
     app.settings[key] = prefs[key];
+    if (key === 'hdzMode') return void (await cmd(`hdzmode ${hdzModeArg(v)}`)); // the radio switches at once
     if (key === 'comb') await cmd(`comb ${v ? 1 : 0}`);
     else if (key === 'diversity') await cmd(`diversity ${v === 'best' ? DIV_BEST : DIV_COMBINE}`);
     else return;

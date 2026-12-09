@@ -1,0 +1,27 @@
+diff --git a/src/session.h b/src/session.h
+index 3b71b5c..fed1c75 100644
+--- a/src/session.h
++++ b/src/session.h
+@@ -35,6 +35,7 @@ inline constexpr UsbAlias kUsbAliases[] = {
+     {0x2357, 0x0115, kPid8812bu}, // TP-Link Archer T4U v3 (tested in gilankpam/kepyur)
+     {0x2357, 0x012d, kPid8812bu}, // TP-Link Archer T3U (the same chip; not yet tested)
+     {0x2357, 0x012e, kPid8812bu}, // TP-Link Archer T3U Nano (the same chip, a USB 2.0 plug; not yet tested)
++    {0x0411, 0x03d0, kPid8812bu}, // Buffalo WI-U3-866DHP (RTL8812BU per Linux rtw88's id list; not yet tested)
+ };
+ 
+ // The Realtek pid a USB descriptor stands for: its own pid under 0bda, an alias's, else 0.
+diff --git a/tools/70-wsdr.rules b/tools/70-wsdr.rules
+index 605a0a1..0979d7e 100644
+--- a/tools/70-wsdr.rules
++++ b/tools/70-wsdr.rules
+@@ -7,8 +7,9 @@
+ SUBSYSTEM=="usb", ATTRS{idVendor}=="0bda", ATTRS{idProduct}=="b812", TAG+="uaccess", MODE="0660", GROUP="plugdev"
+ SUBSYSTEM=="usb", ATTRS{idVendor}=="0bda", ATTRS{idProduct}=="c812", TAG+="uaccess", MODE="0660", GROUP="plugdev"
+ SUBSYSTEM=="usb", ATTRS{idVendor}=="0bda", ATTRS{idProduct}=="a81a", TAG+="uaccess", MODE="0660", GROUP="plugdev"
+-# OEM-branded 8812BU (the alias table in src/session.h): TP-Link Archer T3U Plus, T4U v3, T3U, T3U Nano
++# OEM-branded 8812BU (the alias table in src/session.h): TP-Link Archer T3U Plus, T4U v3, T3U, T3U Nano; Buffalo WI-U3-866DHP
+ SUBSYSTEM=="usb", ATTRS{idVendor}=="2357", ATTRS{idProduct}=="0138", TAG+="uaccess", MODE="0660", GROUP="plugdev"
+ SUBSYSTEM=="usb", ATTRS{idVendor}=="2357", ATTRS{idProduct}=="0115", TAG+="uaccess", MODE="0660", GROUP="plugdev"
+ SUBSYSTEM=="usb", ATTRS{idVendor}=="2357", ATTRS{idProduct}=="012d", TAG+="uaccess", MODE="0660", GROUP="plugdev"
+ SUBSYSTEM=="usb", ATTRS{idVendor}=="2357", ATTRS{idProduct}=="012e", TAG+="uaccess", MODE="0660", GROUP="plugdev"
++SUBSYSTEM=="usb", ATTRS{idVendor}=="0411", ATTRS{idProduct}=="03d0", TAG+="uaccess", MODE="0660", GROUP="plugdev"

@@ -1,4 +1,5 @@
 <script>
+  import { t } from '../lib/i18n.js';
   // MainActivity's video view: the 4:3 picture as large as fits (AspectFrame), centred; over it the OSD, static,
   // pill and stutter border; over the whole window the edge stripes, the readout and the stats. The picture layer
   // slides into its left letterbox while the channel panel is open.
@@ -41,7 +42,7 @@
     <div class="picture" style:width="{pw}px" style:height="{ph}px">
       {#if running && app.video?.showStatic}<StaticView width={pw} height={ph} />{/if}
       {#if app.unplugged && app.needsPick}
-        <div class="pick"><Button label="Connect" icon="usb" primary onclick={() => app.connect(true)} /></div>
+        <div class="pick"><Button label={t('Connect')} icon="usb" primary onclick={() => app.connect(true)} /></div>
       {/if}
       {#if running}<VideoChrome pill={app.video?.pill} stutterMs={app.video?.stutterMs ?? 0} lineAbove={showReadout && placement === Placement.TOP_LINE} />{/if}
     </div>

@@ -14,6 +14,7 @@
 #include <condition_variable>
 #include <cstdint>
 #include <deque>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <ostream>
@@ -97,6 +98,11 @@ public:
   // for about what one antenna costs; the status then says which is receiving ("ant_active": 0 = A, 1 = B).
   // An adapter with one path runs One and says so in the log.
   void set_diversity(Diversity d);
+  // HDZero: the VTX's video mode (dsp/hdz/mode.h ModeId: 0 720p60, 1 720p60 from a Nano 90, 2 540p90, 3 540p60),
+  // or kHdzAuto (the default): 720p60 to start with, then the mode the VTX's status packet names, and while nothing
+  // locks at all the narrow band (540p60) in turn with the wide one. Taken at once by a watch in progress.
+  static constexpr int kHdzAuto = -1;
+  void set_hdz_mode(int mode);
   // Debug: save the next `seconds` of watched IQ as PREFIX.cs16 + PREFIX.json (kp_replay / hdz_replay read
   // them). With two antennas B goes beside it as PREFIX-b.cs16 (the replay tools' --b).
   void record(double seconds, const std::string &prefix);
@@ -336,6 +342,7 @@ private:
   void stop_hdz();               // close(), after the DSP thread is gone
   void reset_hdz();              // DSP thread, on a mode change
   void begin_watch_hdz();        // DSP thread: a new HDZero watch, before its tune
+  int hdz_mode_now();            // DSP thread: the mode to decode (asked for, or Auto's)
   void watch_hdz(Bank &b);
   void tick_hdz(double dt);      // DSP thread, once a second
   void log_status_hdz();         // under _m
@@ -363,6 +370,7 @@ private:
     uint64_t watch;  // which watch it belongs to (a new one builds a new front end)
     double shift;    // where the carrier was before the resampler moved it to 0 Hz (the front end's offset)
     Stamps ts;
+    int mode = 0;    // hdz::ModeId the watch decodes
   };
   static constexpr size_t kFrontEndQueue = 256;  // ~50 ms
   std::thread _frontend;
@@ -392,12 +400,14 @@ private:
   std::atomic<uint64_t> _edropped{0};
   double _eload = 0;  // under _m
   Stamps _eq_ts{};    // equalizer thread: the batch in hand's
+  int _eq_mode = 0;   // ... and its front end's mode
 
   // decode thread (and the helper it starts): picture streams from the equalizer, one per frame, or per strip of it
   struct HFrame {
     std::vector<uint8_t> cells;
     Stamps ts;
     int row0, row1;  // the picture rows to decode of it
+    int mode = 0;    // hdz::ModeId of its front end
   };
   static constexpr size_t kDecodeQueue = 4;  // frames (in strips: as many rows)
   std::thread _hdecoder;
@@ -421,6 +431,16 @@ private:
   hdz::FrontEnd::FrameFn _on_cells;  // used by the equalizer thread
   uint64_t _watch_id = 0;
   double _rs_shift = 0;
+  // the video mode (set_hdz_mode): asked for (any thread), and on the DSP thread the one decoded and Auto's state
+  std::atomic<int> _hdz_mode_req{kHdzAuto};
+  std::atomic<int> _hdz_mode{0};  // the mode the watch decodes now (status)
+  int _rs_mode = -1;              // the mode _rs was built for
+  int _auto_mode = 0;             // Auto: the mode it is trying
+  int64_t _auto_t0 = 0;           // Auto: when it began trying it
+  int64_t _auto_lock_ms = 0;      // Auto: when the front end was last seen locked in it
+  int64_t _auto_seen = 0;         // Auto: when its state was last looked at
+  bool _auto_locked = false;      // Auto: the front end has locked in it
+  std::map<long, int> _hdz_hint;  // Auto: the mode a scan found each channel in (MHz), for a watch to start with
   std::vector<int16_t> _hiq;    // the bank as int16 I, Q (LA value x 16, as .cs16 recordings)
   std::vector<int16_t> _hiq_b;  // antenna B's
   // antenna B's resampler: a thread between the DSP thread and the front end's queue. Blocks come with antenna A
@@ -445,6 +465,7 @@ private:
   double _cpu_b = 0, _fcpu = 0, _ecpu = 0, _hdcpu = 0;  // under _m
   hdz::Status _vstat{};  // under _m
   hdz::Osd _osd{};       // under _m: the watched front end's, copied by the equalizer thread
+  int _osd_mode = 0;     // under _m: that front end's mode
   uint32_t _osd_gen = 0; // under _m
   float _hfps = 0;       // under _m
 #endif

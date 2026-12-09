@@ -5,8 +5,12 @@
 > **このリポジトリは gilankpam 氏の [Kepyur](https://github.com/gilankpam/kepyur)（GPL-2.0）のフォークです。**
 > 本家ではありません。このフォークでの主な変更点:
 >
-> - **TP-Link Archer T3U Nano**（`2357:012e`）を認識するようにしました（未検証。インターフェースが USB 2.0 のため、
->   おそらく映像は出ません。下の対応アダプタ表を参照）。
+> - **TP-Link Archer T3U Nano**（`2357:012e`）を認識するようにしました。ただしインターフェースが USB 2.0 のため
+>   映像は出せません（Web 版・Windows で確認済み。下の対応アダプタ表を参照）。
+> - **Buffalo WI-U3-866DHP**（`0411:03d0`）を試験的に追加しました。T4U v3 と同じ RTL8812BU で USB 3.0 です（未検証）。
+> - **HDZero Nano 90 の 540p90 / 540p60** をライブで復号できるようにしました（実機では未検証）。
+> - **アプリの表示を日本語化**しました（Web 版・Android・Quest）。端末やブラウザの言語が日本語なら日本語で表示されます。
+> - **Web 版のポータブル exe** を追加しました。インストール不要・ネット接続不要で、ダブルクリックするだけで動きます（下の「ポータブル版」）。
 >
 > 変更の一覧は [CHANGELOG](CHANGELOG.md) にあります。以下の Releases・Web 版・Issues はこのフォークのものです。
 > 本家については [gilankpam/kepyur](https://github.com/gilankpam/kepyur) を参照してください。
@@ -24,7 +28,8 @@ TP-Link Archer T4U v3 をスマホやヘッドセットに挿して Scan を押�
 ## できること
 
 - **アナログと HDZero を 1 つのアプリで。** 1 回のスキャンで両方が見つかります。アナログは 5.8 GHz の各バンド
-  （NTSC と PAL、カラー）、HDZero は R1〜R8（960 × 720、パイロットの OSD を映像に重ねて表示）。
+  （NTSC と PAL、カラー）、HDZero は R1〜R8（960 × 720、パイロットの OSD を映像に重ねて表示）。Nano 90 の 540p90 / 540p60
+  （720 × 536）にも試験対応（Settings → Video → HDZero mode。既定の Auto は VTX が送るモードに追従）。
 - **Meta Quest 3 / 3S。** ゴーグルのように映像を目の前に固定する没入モード。背景は黒か、自分の部屋
   （パススルー）。映像のサイズと距離は好みで調整できます。
 - **2 本のアンテナ。** アダプタの 2 本のアンテナを合成し、フェードに強いきれいな映像にします
@@ -50,7 +55,8 @@ TP-Link Archer T4U v3 をスマホやヘッドセットに挿して Scan を押�
 | TP-Link Archer T4U v3 | `2357:0115` | 動作確認済み |
 | TP-Link Archer T3U | `2357:012d` | 動作確認済み |
 | TP-Link Archer T3U Plus | `2357:0138` | 動作確認済み |
-| TP-Link Archer T3U Nano | `2357:012e` | 認識のみ・未検証。チップは同じですがインターフェースが USB 2.0 のため、おそらく映像は出ません（その場合アプリが表示します） |
+| TP-Link Archer T3U Nano | `2357:012e` | 認識のみ・映像は不可。チップは同じですがインターフェースが USB 2.0 のため、アプリは「This adapter is USB 2 only」と表示します（Web 版・Windows で確認） |
+| Buffalo WI-U3-866DHP | `0411:03d0` | 試験対応・未検証。T4U v3 と同じ RTL8812BU（Linux の rtw88 ドライバの ID 一覧より）で、USB 3.0 なので映像も出るはず。Windows では Zadig で WinUSB に切り替えてください |
 | Realtek 本来の ID を持つその他の RTL8812BU アダプタ | `0bda:b812` | 動くはず・未検証 |
 
 [devourer](https://github.com/OpenIPC/devourer) が対応している別の USB 3 アダプタをお持ちですか？ 対応できる可能性が
@@ -87,6 +93,21 @@ Quest では、左手の手のひらを自分に向けてピンチするか、�
   開き、Copy report を使ってください）。
 - **Linux:** `rtw88_8822bu` ドライバがアダプタを掴まないようにし、自分のユーザーにアクセス権を与えます（udev ルール）。
 - **macOS:** 設定は不要です。
+
+### ポータブル版（インストール不要・オフライン）
+
+[portable-latest](https://github.com/yanazoo/Wi-Fi_VRX/releases/tag/portable-latest) から `kepyur-portable.exe`（Windows。ARM の Windows は `kepyur-portable-arm64.exe`）を
+ダウンロードし、ダブルクリックするだけで動きます。インストールもネット接続も要りません。USB メモリに入れて持ち運べます。
+
+- Web 版の一式が exe の中に入っていて、パソコンの中だけ（`127.0.0.1:47851`）で配信し、Edge（Windows 10 / 11 に
+  標準で入っています）または Chrome のアプリウィンドウで開きます。そのウィンドウを閉じると exe も終了します。
+- 設定とアダプタの許可は exe の隣の `kepyur-data` フォルダに保存されます（書き込めない場所では、ユーザーの
+  ローカルのアプリデータに保存）。
+- Windows のドライバ設定（上の Zadig で WinUSB）は、この版でも最初に一度必要です。
+- 署名のない exe なので、初回は SmartScreen が「Windows によって PC が保護されました」と出すことがあります
+  （「詳細情報」→「実行」）。
+- Linux 用（`kepyur-portable-linux`）と macOS（Apple シリコン）用（`kepyur-portable-macos`）もあります。
+- main ブランチが更新されるたびに GitHub Actions が作り直します。
 
 ## 既知の問題
 

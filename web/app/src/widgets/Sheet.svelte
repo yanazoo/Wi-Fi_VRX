@@ -1,7 +1,8 @@
 <script>
   // The full-window sheet of SettingsScreen.kt / TuneScreen.kt: a 60 px bar (Back, title, then anything), a line, the body
   import Icon from './Icon.svelte';
-  let { back = 'Back', title, onback, bar, children } = $props();
+  import { t } from '../lib/i18n.js';
+  let { back = t('Back'), title, onback, bar, children } = $props();
 </script>
 
 <div class="sheet" role="dialog" aria-modal="true" aria-label={title}>

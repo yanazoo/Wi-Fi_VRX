@@ -224,8 +224,9 @@ open class MainActivity : Activity() {
     }
 
     // ---------------------------------------------------------------------------------------- USB
-    private fun ours(d: UsbDevice) = // T4U v3, T3U, T3U Plus, T3U Nano; Realtek's own 8812BU id
+    private fun ours(d: UsbDevice) = // T4U v3, T3U, T3U Plus, T3U Nano; Buffalo WI-U3-866DHP; Realtek's own 8812BU id
         (d.vendorId == 0x2357 && d.productId in setOf(0x0115, 0x012d, 0x0138, 0x012e)) ||
+            (d.vendorId == 0x0411 && d.productId == 0x03d0) ||
             (d.vendorId == 0x0bda && d.productId == 0xb812)
 
     // the T3U Nano: the same 8812BU behind a USB 2.0 plug, so no cable or port brings it up at USB 3
@@ -250,7 +251,7 @@ open class MainActivity : Activity() {
         }
         val c = usb.openDevice(d)
         if (c == null) {
-            fail("Could not open the adapter", "Is another app using it? Close other USB or Wi-Fi tools, then unplug the adapter and plug it back in.", "UsbManager.openDevice returned null")
+            fail(tr("Could not open the adapter"), tr("Is another app using it? Close other USB or Wi-Fi tools, then unplug the adapter and plug it back in."), "UsbManager.openDevice returned null")
             return
         }
         conn = c
@@ -273,7 +274,7 @@ open class MainActivity : Activity() {
             ui.post {
                 expectReenumerate = false
                 when {
-                    err.isNotEmpty() -> fail("The radio did not start", "Unplug the adapter, plug it back in and try again.", err)
+                    err.isNotEmpty() -> fail(tr("The radio did not start"), tr("Unplug the adapter, plug it back in and try again."), err)
                     !Native.superspeed() -> setState(AppState.USB2)
                     else -> {
                         setState(AppState.RUNNING)
@@ -349,7 +350,7 @@ open class MainActivity : Activity() {
             if (ok) {
                 state = AppState.NO_ADAPTER
                 connect()
-            } else fail("Permission was denied", "Kepyur needs the adapter to receive video. Try again and tap Allow when Android asks.", "USB permission denied")
+            } else fail(tr("Permission was denied"), tr("Kepyur needs the adapter to receive video. Try again and tap Allow when Android asks."), "USB permission denied")
         }
     }
 
@@ -428,7 +429,7 @@ open class MainActivity : Activity() {
         lastRs = rs
         testLine = if (m == "test") (s.optJSONObject("test")?.let { "%.0f MS/s  %.0f s  banks %d / %d  gaps %d  restarts %d  dropped %d".format(java.util.Locale.US,
             it.optDouble("rate_msps"), it.optDouble("seconds"), it.optLong("banks"), it.optLong("expected"),
-            it.optLong("seq_gaps"), it.optLong("restarts"), it.optLong("queue_dropped")) } ?: "Starting\u2026") else if (testRunning) "Starting\u2026" else null
+            it.optLong("seq_gaps"), it.optLong("restarts"), it.optLong("queue_dropped")) } ?: tr("Starting\u2026")) else if (testRunning) tr("Starting\u2026") else null
         settings?.refresh(state == AppState.RUNNING, testLine)
         // watch.locked: a picture is coming (video.locked is the decoder's own flag, true at times with no frame)
         val locked = s.optJSONObject("watch")?.optBoolean("locked") ?: (s.optJSONObject("video")?.optBoolean("locked") ?: false)
@@ -481,25 +482,25 @@ open class MainActivity : Activity() {
             card.visibility = View.VISIBLE
             staticView.running = false; stripes.show(Tone.NONE, Tone.NONE, false)   // nothing animates under the card
         }
-        val again = { c: Context -> primaryButton(c, "Try again", R.drawable.ic_refresh) { closeRadio(); state = AppState.NO_ADAPTER; connect() } }
+        val again = { c: Context -> primaryButton(c, tr("Try again"), R.drawable.ic_refresh) { closeRadio(); state = AppState.NO_ADAPTER; connect() } }
         when (s) {
-            AppState.NO_ADAPTER -> showCard(CardSpec(R.drawable.ic_usb, Tone.TEXT, false, "Plug in the adapter",
-                "Connect the TP-Link Archer T4U v3 to your phone's USB-C port with a USB 3 OTG cable.", "Waiting for the adapter…", emptyList()))
-            AppState.PERMISSION -> showCard(CardSpec(R.drawable.ic_permission, Tone.TEXT, false, "Allow Kepyur to use the adapter",
-                "Android will ask for permission. Tap Allow, and tick \u201cAlways open Kepyur\u201d to skip this next time.", null,
-                listOf({ c: Context -> primaryButton(c, "Ask again") { connect() } })))
-            AppState.SWITCHING -> showCard(CardSpec(R.drawable.ic_usb, Tone.ACCENT, true, "Switching the adapter to USB 3…",
-                "The adapter disconnects and reconnects once. Leave it plugged in.", null, emptyList()))
-            AppState.OPENING -> showCard(CardSpec(R.drawable.ic_pulse, Tone.ACCENT, true, "Starting the radio…",
-                "Setting the adapter up as a 5.8 GHz video receiver.", null, emptyList()))
-            AppState.USB2 -> if (usb2Plug(device)) showCard(CardSpec(R.drawable.ic_warning, Tone.CAUTION, false, "This adapter is USB 2 only",
-                "The Archer T3U Nano has a USB 2.0 plug, and video needs USB 3: it can't show video here. Use an Archer T4U v3, T3U or T3U Plus.",
+            AppState.NO_ADAPTER -> showCard(CardSpec(R.drawable.ic_usb, Tone.TEXT, false, tr("Plug in the adapter"),
+                tr("Connect the TP-Link Archer T4U v3 to your phone's USB-C port with a USB 3 OTG cable."), tr("Waiting for the adapter…"), emptyList()))
+            AppState.PERMISSION -> showCard(CardSpec(R.drawable.ic_permission, Tone.TEXT, false, tr("Allow Kepyur to use the adapter"),
+                tr("Android will ask for permission. Tap Allow, and tick \u201cAlways open Kepyur\u201d to skip this next time."), null,
+                listOf({ c: Context -> primaryButton(c, tr("Ask again")) { connect() } })))
+            AppState.SWITCHING -> showCard(CardSpec(R.drawable.ic_usb, Tone.ACCENT, true, tr("Switching the adapter to USB 3…"),
+                tr("The adapter disconnects and reconnects once. Leave it plugged in."), null, emptyList()))
+            AppState.OPENING -> showCard(CardSpec(R.drawable.ic_pulse, Tone.ACCENT, true, tr("Starting the radio…"),
+                tr("Setting the adapter up as a 5.8 GHz video receiver."), null, emptyList()))
+            AppState.USB2 -> if (usb2Plug(device)) showCard(CardSpec(R.drawable.ic_warning, Tone.CAUTION, false, tr("This adapter is USB 2 only"),
+                tr("The Archer T3U Nano has a USB 2.0 plug, and video needs USB 3: it can't show video here. Use an Archer T4U v3, T3U or T3U Plus."),
                 null, listOf(again)))
-            else showCard(CardSpec(R.drawable.ic_warning, Tone.CAUTION, false, "The adapter is running at USB 2",
-                "Video needs USB 3. Plug it into a USB-C port that supports USB 3, with a USB 3 OTG cable (look for the SS mark). Most charging cables and hubs are USB 2 only.",
-                null, listOf(again, { c: Context -> secondaryButton(c, "How to check your cable") { showCableHelp(c) } })))
+            else showCard(CardSpec(R.drawable.ic_warning, Tone.CAUTION, false, tr("The adapter is running at USB 2"),
+                tr("Video needs USB 3. Plug it into a USB-C port that supports USB 3, with a USB 3 OTG cable (look for the SS mark). Most charging cables and hubs are USB 2 only."),
+                null, listOf(again, { c: Context -> secondaryButton(c, tr("How to check your cable")) { showCableHelp(c) } })))
             AppState.ERROR -> showCard(CardSpec(R.drawable.ic_warning, Tone.CRITICAL, false, errorTitle, errorBody, errorDetail,
-                listOf(again, { c: Context -> secondaryButton(c, "Copy details") { copyDetails(c) } })))
+                listOf(again, { c: Context -> secondaryButton(c, tr("Copy details")) { copyDetails(c) } })))
             AppState.RUNNING -> {}
         }
     }
@@ -509,8 +510,8 @@ open class MainActivity : Activity() {
 
     internal fun showCableHelp(ctx: Context) {
         AlertDialog.Builder(ctx)
-            .setTitle("How to check your cable")
-            .setMessage("USB 3 cables and ports are marked SS (a USB symbol with \u201cSS\u201d, often blue inside). Use a USB 3 OTG cable from the adapter straight into a phone USB-C port that supports USB 3. A charging cable, a USB 2 OTG adapter or a hub usually means USB 2.")
+            .setTitle(tr("How to check your cable"))
+            .setMessage(tr("USB 3 cables and ports are marked SS (a USB symbol with \u201cSS\u201d, often blue inside). Use a USB 3 OTG cable from the adapter straight into a phone USB-C port that supports USB 3. A charging cable, a USB 2 OTG adapter or a hub usually means USB 2."))
             .setPositiveButton("OK", null).show()
     }
 
@@ -518,7 +519,7 @@ open class MainActivity : Activity() {
         val log = getExternalFilesDir(null)!!.absolutePath + "/kepyur.log"
         (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager)
             .setPrimaryClip(ClipData.newPlainText("Kepyur details", "$errorTitle\n$errorDetail\nlog: $log"))
-        Toast.makeText(ctx, "Copied", Toast.LENGTH_SHORT).show()
+        Toast.makeText(ctx, tr("Copied"), Toast.LENGTH_SHORT).show()
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -638,7 +639,7 @@ open class MainActivity : Activity() {
 
     internal fun newSettings(ctx: Context, quest: QuestOptions? = null): SettingsScreen {
         val version = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
-        val adapter = { lastRs?.let { "${it.chip.ifEmpty { "Adapter" }} \u00b7 USB ${if (it.usb3) 3 else 2}" } ?: "" }
+        val adapter = { lastRs?.let { "${it.chip.ifEmpty { tr("Adapter") }} \u00b7 USB ${if (it.usb3) 3 else 2}" } ?: "" }
         return SettingsScreen(ctx, prefs, version, adapter, { settingChanged(it) }, { startUsbTest() }, { settingsBack() }, quest)
     }
 
@@ -662,7 +663,7 @@ open class MainActivity : Activity() {
         if (state != AppState.RUNNING) return   // the test needs the radio (the Quest's Settings opens without it)
         if (!testRunning) {   // a second tap before the next status would restart the plan
             mode = "usbtest"; startWork()
-            settings?.refresh(true, "Starting\u2026")
+            settings?.refresh(true, tr("Starting\u2026"))
         }
     }
 

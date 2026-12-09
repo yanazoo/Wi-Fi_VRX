@@ -20,7 +20,7 @@ if(ANDROID)
 endif()
 # HDZero (from kepyur-hd; its notes: dsp/hdz/README.md)
 set(HDZ_DSP_SOURCES dsp/hdz/tables.cpp dsp/hdz/blocks.cpp dsp/hdz/resample.cpp dsp/hdz/fft.cpp dsp/hdz/frontend.cpp
-  dsp/hdz/datalink.cpp dsp/hdz/hdz.cpp dsp/hdz/select.cpp)
+  dsp/hdz/datalink.cpp dsp/hdz/hdz.cpp dsp/hdz/select.cpp dsp/hdz/mode.cpp)
 # -ffast-math lets complex multiplies inline (no NaN-checking __mulsc3) and float sums vectorise
 set_source_files_properties(${HDZ_DSP_SOURCES} PROPERTIES COMPILE_OPTIONS "-O3;-ffast-math")
 add_library(hdz_dsp STATIC ${HDZ_DSP_SOURCES})
@@ -109,11 +109,21 @@ if(NOT ANDROID)
   target_link_options(kp_pending_picture_test PRIVATE -fsanitize=address,undefined)
   add_test(NAME pending_picture COMMAND kp_pending_picture_test)
   set_tests_properties(pending_picture PROPERTIES LABELS kp)
+  # the front end's frames in each video mode (dsp/hdz/mode.h) on a signal made by the test, and the 17 MS/s resampler
+  add_executable(kp_hdz_modes_test tests/hdz_modes_test.cpp)
+  target_include_directories(kp_hdz_modes_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/dsp/hdz)
+  target_link_libraries(kp_hdz_modes_test PRIVATE hdz_dsp)
+  target_compile_options(kp_hdz_modes_test PRIVATE -O2 -Wall -Wextra -UNDEBUG)
+  add_test(NAME hdz_modes COMMAND kp_hdz_modes_test)
+  set_tests_properties(hdz_modes PROPERTIES LABELS kp)
   add_executable(hdz_queue tools/hdz_queue.cpp)  # the radio's front-end queue replayed on a recording (dsp/hdz/README.md)
   target_link_libraries(hdz_queue PRIVATE hdz_dsp)
   target_compile_options(hdz_queue PRIVATE -O2 -Wall -Wextra)
 
-  # HDZero's checks read kepyur-hd's recordings and Python reference (89 GB, not in any repository): they are
+  add_test(NAME hdz_picture COMMAND ${PY} ${T}/check_picture.py $<TARGET_FILE:hdz_replay>)
+  set_tests_properties(hdz_picture PROPERTIES LABELS kp)
+
+  # The other HDZero checks read kepyur-hd's recordings and Python reference (89 GB, not in any repository): they are
   # only there where that directory is
   set(KEPYUR_HDZ_SPIKE "${KEPYUR_ROOT}/../kepyur-hd/spike" CACHE PATH "kepyur-hd's spike directory (recordings, reference)")
   set(HDZ_TESTS "")
