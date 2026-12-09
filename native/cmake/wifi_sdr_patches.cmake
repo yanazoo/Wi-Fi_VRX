@@ -1,18 +1,62 @@
 # Kepyur's own changes to wifi-sdr (patches/wifi-sdr/*.patch, in name order), applied to the submodule's checkout
-# before it is built: an adapter id kepyur needs ahead of the submodule's branch. A patch already in place is
-# skipped, so a reconfigure (or a submodule bump that took the change upstream) is fine.
+# before it is built: adapter ids kepyur needs ahead of the submodule's branch. The patches already in place are
+# skipped, so a reconfigure (another ABI, another flavour, or a submodule bump that took the changes upstream) is
+# fine. A later patch can touch an earlier one's lines, so what is in place is found as a series: the files the
+# patches touch are compared with HEAD plus patches 1..k, built in a scratch git index, from k = all down to none.
 #   include(wifi_sdr_patches.cmake); kepyur_patch_wifi_sdr(<repo root>)
 function(kepyur_patch_wifi_sdr root)
   set(dir ${root}/third_party/wifi-sdr)
   file(GLOB patches ${root}/patches/wifi-sdr/*.patch)
   list(SORT patches)
+  list(LENGTH patches n)
+  if(n EQUAL 0)
+    return()
+  endif()
   find_program(KP_GIT git REQUIRED)
+  # the files the patches touch
+  set(paths)
   foreach(p IN LISTS patches)
-    execute_process(COMMAND ${KP_GIT} apply --reverse --check ${p} WORKING_DIRECTORY ${dir}
-                    RESULT_VARIABLE applied OUTPUT_QUIET ERROR_QUIET)
-    if(applied EQUAL 0)
-      continue()
+    execute_process(COMMAND ${KP_GIT} apply --numstat ${p} WORKING_DIRECTORY ${dir} OUTPUT_VARIABLE ns)
+    string(REGEX MATCHALL "[^\n]+" lines "${ns}")
+    foreach(l IN LISTS lines)
+      string(REGEX REPLACE "^[^\t]*\t[^\t]*\t" "" f "${l}")
+      list(APPEND paths ${f})
+    endforeach()
+  endforeach()
+  list(REMOVE_DUPLICATES paths)
+  # how many are in place: the working tree matches HEAD + patches 1..k (a scratch index per build directory, so
+  # configures running side by side do not share it)
+  set(index ${CMAKE_BINARY_DIR}/wifi_sdr_patches.index)
+  set(git ${CMAKE_COMMAND} -E env GIT_INDEX_FILE=${index} ${KP_GIT})
+  set(done -1)
+  set(k ${n})
+  while(k GREATER_EQUAL 0)
+    execute_process(COMMAND ${git} read-tree HEAD WORKING_DIRECTORY ${dir} RESULT_VARIABLE rc OUTPUT_QUIET ERROR_QUIET)
+    if(rc EQUAL 0 AND k GREATER 0)
+      list(SUBLIST patches 0 ${k} head)
+      execute_process(COMMAND ${git} apply --cached ${head} WORKING_DIRECTORY ${dir} RESULT_VARIABLE rc
+                      OUTPUT_QUIET ERROR_QUIET)
     endif()
+    if(rc EQUAL 0)
+      execute_process(COMMAND ${git} diff --quiet -- ${paths} WORKING_DIRECTORY ${dir} RESULT_VARIABLE rc
+                      OUTPUT_QUIET ERROR_QUIET)
+      if(rc EQUAL 0)
+        set(done ${k})
+        break()
+      endif()
+    endif()
+    math(EXPR k "${k} - 1")
+  endwhile()
+  file(REMOVE ${index})
+  if(done EQUAL n)
+    return()
+  endif()
+  if(done LESS 0)
+    set(done 0) # the files differ from every step (changed by hand?): try the patches, and say so if they fail
+  endif()
+  math(EXPR todo "${n} - ${done}")
+  list(SUBLIST patches ${done} ${todo} rest)
+  foreach(p IN LISTS rest)
     execute_process(COMMAND ${KP_GIT} apply ${p} WORKING_DIRECTORY ${dir} RESULT_VARIABLE rc ERROR_VARIABLE err)
     if(NOT rc EQUAL 0)
       message(FATAL_ERROR "wifi-sdr: ${p} does not apply (update or drop it after a submodule bump):\n${err}")
